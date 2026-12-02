@@ -54,13 +54,13 @@
     "check:api": "api-report check"
   },
   "dependencies": {
-    "@mark1russell7/files": "^0.0.9",
+    "@mark1russell7/files": "^0.0.10",
     "typescript": "^6.0.3"
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",
     "@mark1russell7/api-report": "^0.5.0",
-    "@mark1russell7/conventions": "^0.59.0",
+    "@mark1russell7/conventions": "^0.60.0",
     "@mark1russell7/cue": "^2.1.1",
     "@types/node": "^26.6.4",
     "@vitest/coverage-v8": "^5.0.3",
