@@ -5,5 +5,14 @@
   ],
   "schedule": [
     "before 6am on thursday"
+  ],
+  "packageRules": [
+    {
+      "description": "ste-lint reads source files with the compiler API of TypeScript (createSourceFile, SyntaxKind, forEachChild). TypeScript 7 has no such API (ste-lint#91 failed with TS2339). Hold TypeScript below 7 until a parser with the same API replaces it.",
+      "matchPackageNames": [
+        "typescript"
+      ],
+      "allowedVersions": "<7"
+    }
   ]
 }
