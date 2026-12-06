@@ -54,7 +54,7 @@
     "check:api": "api-report check"
   },
   "dependencies": {
-    "@mark1russell7/files": "^0.0.12",
+    "@mark1russell7/files": "^0.0.13",
     "typescript": "^6.0.3"
   },
   "devDependencies": {
