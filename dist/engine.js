@@ -30,12 +30,14 @@ export class ProseLinter {
     wordList;
     rules;
     extractCode;
+    onSyntaxError;
     config;
     constructor(config, lexicon, options = {}) {
         this.config = config;
         this.lexicon = lexicon ?? buildLexicon(config);
         this.wordList = new WordListMatcher(config.wordList);
         this.extractCode = options.extractCode ?? null;
+        this.onSyntaxError = options.onSyntaxError;
         this.rules = RULES.flatMap((rule) => {
             const setting = config.rules[rule.id];
             if (setting === "off" || (setting === undefined && rule.enabledByDefault === false))
@@ -52,6 +54,8 @@ export class ProseLinter {
     /** The findings in `text`. `path` gives the kind of file, and it is the file name in the findings. */
     lintText(text, path) {
         const extraction = this.extract(text, path);
+        if (extraction.syntaxError !== undefined)
+            this.onSyntaxError?.(path, extraction.syntaxError);
         const lineIndex = new LineIndex(text);
         const raw = [];
         for (const block of extraction.blocks) {

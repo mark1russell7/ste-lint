@@ -8,6 +8,8 @@ import { type Suppression } from "./suppressions.js";
 export type Extraction = {
     readonly blocks: readonly ExtractedBlock[];
     readonly suppressions: readonly Suppression[];
+    /** The syntax error that hid a part of the text from the linter, for example the JSX text. */
+    readonly syntaxError?: string;
 };
 /** This function removes YAML (`---`) or TOML (`+++`) front matter at the start of the file. */
 export declare function stripFrontMatter(lines: readonly Line[]): readonly Line[];

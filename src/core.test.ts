@@ -43,14 +43,14 @@ const FIXTURE = [
 ].join("\n");
 
 describe("the core entry", () => {
-    it("imports no Node module and not the TypeScript compiler", () => {
+    it("imports no Node module and no parser", () => {
         const { packages, modules } = importGraph("core.ts");
         expect(packages).toEqual([]);
         expect(modules.length).toBeGreaterThan(20);
     });
 
-    it("lets the code extractor import the compiler, but no Node module", () => {
-        expect(importGraph("source/code.ts").packages).toEqual(["typescript"]);
+    it("lets the code extractor import the parser, but no Node module", () => {
+        expect(importGraph("source/code.ts").packages.sort()).toEqual(["@babel/parser", "js-tokens"]);
     });
 
     it("gives the same Markdown findings as the linter of the command line", () => {

@@ -12,8 +12,10 @@ Try the linter in your browser at [mark1russell7.github.io/ste-lint](https://mar
 The tool reads these file types:
 
 - **Markdown and MDX files.** The tool examines paragraphs, list items, block quotes, headings and table cells. It ignores front matter, fenced code, indented code, HTML blocks, JSX tags, MDX `import` and `export` lines, MDX expressions and link destinations.
-- **TypeScript and JavaScript files.** The tool examines the doc comments (`/** ... */`). The TypeScript compiler parses each file, so comment syntax in a string or in a regular expression is not a comment. The tool ignores the names after `@param` and `@typeParam`, and it ignores `@example` sections. It examines the text of the other tags.
+- **TypeScript and JavaScript files.** The tool examines the doc comments (`/** ... */`). A parser reads each file, so comment syntax in a string or in a regular expression is not a comment. The tool ignores the names after `@param` and `@typeParam`, and it ignores `@example` sections. It examines the text of the other tags.
 - **TSX and JSX files.** The tool also examines the text that the JSX shows. This text is the text of the elements, and the string values of some attributes, for example `title`, `aria-label` and `alt`. Inline elements, for example `strong` and `a`, stay in the text of their parent. A `code` element and a `{...}` expression each count as one word. The text of headings (`h1` to `h6`), of some short elements (for example `button` and `td`) and of the attributes is a fragment.
+
+When a TSX or JSX file has a syntax error, the tool examines only its doc comments, and it writes a message.
 
 Each code span, `{@link ...}` tag, URL and quoted text counts as one word (STE Rule 8.6). The word rules do not examine the text in them. Thus, put code, file names, commands and quoted words in code font.
 
@@ -89,8 +91,8 @@ The package has three entries:
 | Entry | Contents |
 | --- | --- |
 | `@mark1russell7/ste-lint` | All of the API: the `Linter` class, `runCli`, `resolveConfig`, `loadDictionary` and the items of the two entries below. |
-| `@mark1russell7/ste-lint/core` | The rules with no file system and no TypeScript compiler, for a browser: `ProseLinter`, `baseConfig`, `parseDictionary`, `buildLexicon`, `RULES` and the word list. |
-| `@mark1russell7/ste-lint/code` | `extractCode`, which finds the doc comments and the JSX text of TypeScript code. Give it to `ProseLinter` as the option `extractCode`. It loads the TypeScript compiler. |
+| `@mark1russell7/ste-lint/core` | The rules with no file system and no parser of code, for a browser: `ProseLinter`, `baseConfig`, `parseDictionary`, `buildLexicon`, `RULES` and the word list. |
+| `@mark1russell7/ste-lint/code` | `extractCode`, which finds the doc comments and the JSX text of TypeScript code. Give it to `ProseLinter` as the option `extractCode`. It loads the parser `@babel/parser`, and not the TypeScript compiler. |
 
 ```ts
 import { baseConfig, ProseLinter } from "@mark1russell7/ste-lint/core";

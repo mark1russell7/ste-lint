@@ -281,6 +281,7 @@ export declare class ProseLinter {
 ### dist/engine.d.ts#ProseLinterOptions
 export type ProseLinterOptions = {
     readonly extractCode?: CodeExtractor;
+    readonly onSyntaxError?: (path: string, message: string) => void;
 };
 
 ### dist/engine.d.ts#fileKind
@@ -329,7 +330,7 @@ export declare function buildLexicon(config: ResolvedConfig, dictionary?: Dictio
 
 ### dist/lint.d.ts#Linter
 export declare class Linter extends ProseLinter {
-    constructor(config: ResolvedConfig, lexicon?: Lexicon);
+    constructor(config: ResolvedConfig, lexicon?: Lexicon, options?: Pick<ProseLinterOptions, "onSyntaxError">);
     lintFile(path: string, displayPath?: string): Finding[];
 }
 

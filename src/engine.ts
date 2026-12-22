@@ -35,9 +35,15 @@ export type ProseLinterOptions = {
     /**
      * The extractor for TypeScript and JavaScript files. Without it, the
      * linter gives no findings for these files. The extractor of this
-     * package (`extractCode`) needs the `typescript` package.
+     * package (`extractCode`) loads a parser.
      */
     readonly extractCode? : CodeExtractor;
+    /**
+     * The function that gets the path and the error of each TSX or JSX file
+     * with a syntax error. The linter examines the doc comments of such a
+     * file, but not its JSX text.
+     */
+    readonly onSyntaxError? : (path : string, message : string) => void;
 };
 
 /**
@@ -49,6 +55,7 @@ export class ProseLinter {
     private readonly wordList : WordListMatcher;
     private readonly rules : ReadonlyArray<{ readonly rule : Rule; readonly override : Severity | null }>;
     private readonly extractCode : CodeExtractor | null;
+    private readonly onSyntaxError : ProseLinterOptions["onSyntaxError"];
     readonly config : ResolvedConfig;
 
     constructor(config : ResolvedConfig, lexicon? : Lexicon, options : ProseLinterOptions = {}) {
@@ -56,6 +63,7 @@ export class ProseLinter {
         this.lexicon = lexicon ?? buildLexicon(config);
         this.wordList = new WordListMatcher(config.wordList);
         this.extractCode = options.extractCode ?? null;
+        this.onSyntaxError = options.onSyntaxError;
         this.rules = RULES.flatMap((rule) => {
             const setting = config.rules[rule.id];
             if (setting === "off" || (setting === undefined && rule.enabledByDefault === false)) return [];
@@ -72,6 +80,7 @@ export class ProseLinter {
     /** The findings in `text`. `path` gives the kind of file, and it is the file name in the findings. */
     lintText(text : string, path : string) : Finding[] {
         const extraction = this.extract(text, path);
+        if (extraction.syntaxError !== undefined) this.onSyntaxError?.(path, extraction.syntaxError);
         const lineIndex = new LineIndex(text);
         type Raw = { ruleId : RuleId; severity : Severity; start : number; end : number; message : string; eachWord : boolean };
         const raw : Raw[] = [];

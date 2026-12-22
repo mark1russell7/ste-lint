@@ -53,6 +53,16 @@ describe("parseArgs", () => {
 });
 
 describe("runCli", () => {
+    it("tells the user about a TSX file whose JSX text it cannot read", () => {
+        writeFileSync(join(root, "src", "good.tsx"), "/** The page. */\nexport const A = () => <p>You should stop.</p>;\n");
+        writeFileSync(join(root, "src", "bad.tsx"), "/** You should stop. */\nexport const A = () => <p>You should stop.</p\n");
+        writeFileSync(join(root, "src", "bad.ts"), "/** The value. */\nconst = ;\n");
+        const result = run(["src/*"]);
+        expect(result.code).toBe(1);
+        expect(result.stderr).toMatch(/^ste-lint: src\/bad\.tsx has a syntax error: .+ The tool examined its doc comments, but not its JSX text\.\n$/);
+        expect(result.stdout.match(/ modal-verb$/gm)).toHaveLength(2);
+    });
+
     it("shows the help", () => {
         const result = run(["--help"]);
         expect(result.code).toBe(0);
