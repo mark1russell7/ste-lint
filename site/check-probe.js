@@ -10,6 +10,11 @@ check("the sample text gives findings", await until(() => findings().length > 0)
 const labels = $$("#findings li.finding .fixes button").map((button) => button.textContent ?? "");
 check("the fix buttons show no straight quotes", labels.length > 0 && labels.every((label) => !label.includes('"')), labels.slice(0, 3).join(", "));
 
+// The backdrop gives the text area its height, so a long text with a last empty line has no hidden line.
+type("#editor", "Restart the server.\n".repeat(40));
+const editor = $("#editor");
+check("the text area shows each line of a long text", await until(() => editor.clientHeight > 320 && editor.scrollHeight <= editor.clientHeight + 1), `${editor.scrollHeight} px of text in ${editor.clientHeight} px`);
+
 type("#editor", "You should restart the server.");
 check("a new text gives the modal-verb finding", await until(() => rules().includes("modal-verb")), rules().join(", "));
 

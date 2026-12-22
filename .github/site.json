@@ -11,5 +11,6 @@
   "site-name": "ste-lint",
   "site-check": true,
   "site-check-pages": "/,/releases/,/status/",
-  "site-check-probe": "site/check-probe.js"
+  "site-check-probe": "site/check-probe.js",
+  "site-check-wide-font": "fail"
 }
