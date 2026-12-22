@@ -53,6 +53,16 @@ describe("parseArgs", () => {
 });
 
 describe("runCli", () => {
+    it("tells the user about a TSX file whose JSX text it cannot read", () => {
+        writeFileSync(join(root, "src", "good.tsx"), "/** The page. */\nexport const A = () => <p>You should stop.</p>;\n");
+        writeFileSync(join(root, "src", "bad.tsx"), "/** You should stop. */\nexport const A = () => <p>You should stop.</p\n");
+        writeFileSync(join(root, "src", "bad.ts"), "/** The value. */\nconst = ;\n");
+        const result = run(["src/*"]);
+        expect(result.code).toBe(1);
+        expect(result.stderr).toMatch(/^ste-lint: src\/bad\.tsx has a syntax error: .+ The tool examined its doc comments, but not its JSX text\.\n$/);
+        expect(result.stdout.match(/ modal-verb$/gm)).toHaveLength(2);
+    });
+
     it("shows the help", () => {
         const result = run(["--help"]);
         expect(result.code).toBe(0);
@@ -78,6 +88,21 @@ describe("runCli", () => {
         expect(result.stdout).toContain("docs/guide.md");
         expect(result.stdout).toContain("src/a.ts");
         expect(result.stdout).not.toContain("notes.txt");
+    });
+
+    it("lints a changeset as its line in a changelog", () => {
+        mkdirSync(join(root, ".changeset"));
+        const words = "The tool reads each file of the project and gives the line and the column of each problem that the rules find in the text.";
+        expect(words.split(" ")).toHaveLength(25);
+        writeFileSync(join(root, ".changeset", "blue-cats-run.md"), `---\n"a": patch\n---\n\n${words}\n`);
+        writeFileSync(join(root, ".changeset", "README.md"), `# Changesets\n\n${words}\n`);
+        const result = run([".changeset/*.md"]);
+        expect(result.code).toBe(1);
+        expect(result.stdout).toContain("26 words");
+        expect(result.stdout).toContain("blue-cats-run.md");
+        expect(result.stdout).not.toContain("README.md");
+        writeFileSync(join(root, ".changeset", "blue-cats-run.md"), `---\n"a": patch\n---\n\n${words.replace(" in the text", "")}\n`);
+        expect(run([".changeset/*.md"]).code).toBe(0);
     });
 
     it("writes JSON", () => {

@@ -13,11 +13,12 @@
  * and `aria-label`) are blocks too, when they are string literals.
  */
 
-import ts from "typescript";
+import type { JSXElement, JSXFragment, JSXOpeningElement, Node } from "@babel/types";
 import type { ExtractedBlock, BlockOrigin } from "../units.js";
 import type { ProseBlock } from "./blocks.js";
 import { splitLines, type Line } from "./lines.js";
 import type { Extraction } from "./markdown.js";
+import { parseCode, type ParsedCode } from "./parse.js";
 
 /** Elements whose text stays in the text of the parent element. */
 const INLINE_ELEMENTS = new Set([
@@ -39,15 +40,23 @@ const TEXT_ATTRIBUTES = new Set(["title", "aria-label", "aria-description", "alt
 
 const ORIGIN : BlockOrigin = { source : "jsx", tsdocSection : null, tsdocTag : null };
 
-function tagName(node : ts.JsxElement | ts.JsxSelfClosingElement) : string {
-    const name = ts.isJsxElement(node) ? node.openingElement.tagName : node.tagName;
-    return name.getText();
+type JsxChild = JSXElement["children"][number];
+
+/** The properties of a node that hold no child nodes of the syntax tree. */
+const NOT_CHILDREN = new Set(["type", "start", "end", "loc", "range", "extra"]);
+
+function isNode(value : unknown) : value is Node {
+    return typeof value === "object" && value !== null && typeof (value as { type? : unknown }).type === "string";
 }
 
-function isInline(child : ts.JsxChild) : boolean {
-    if (ts.isJsxText(child) || ts.isJsxExpression(child)) return true;
-    if (ts.isJsxElement(child) || ts.isJsxSelfClosingElement(child)) return INLINE_ELEMENTS.has(tagName(child));
-    return false;
+/** This function gives each child node to `visit`. */
+function forEachChild(node : Node, visit : (child : Node) => void) : void {
+    for (const [key, value] of Object.entries(node)) {
+        if (NOT_CHILDREN.has(key)) continue;
+        for (const child of Array.isArray(value) ? value : [value]) {
+            if (isNode(child)) visit(child);
+        }
+    }
 }
 
 function kindOf(name : string) : { kind : ProseBlock["kind"]; depth : number } {
@@ -56,49 +65,58 @@ function kindOf(name : string) : { kind : ProseBlock["kind"]; depth : number } {
     return { kind : "paragraph", depth : 0 };
 }
 
-/** This function extracts the text blocks of the JSX of a file. */
-export function extractJsxText(text : string, fileName : string) : Extraction {
-    const sourceFile = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+/**
+ * This function extracts the text blocks of the JSX of a file. A file with a
+ * syntax error has no syntax tree, and thus it gives no blocks.
+ */
+export function extractJsxText(text : string, fileName : string, code : ParsedCode = parseCode(text, fileName)) : Extraction {
     const blocks : ExtractedBlock[] = [];
 
     const push = (kind : ProseBlock["kind"], lines : readonly Line[], depth : number) : void => {
         blocks.push({ block : { kind, lines, list : null, quote : false, headingDepth : depth, tableHeader : false }, origin : ORIGIN });
     };
 
+    const sourceOf = (node : Node) : string => text.slice(node.start!, node.end!);
+    const tagName = (element : JSXElement) : string => sourceOf(element.openingElement.name);
+
+    /** A child whose text stays in the text of its parent. */
+    const isInline = (child : JsxChild) : boolean => {
+        if (child.type === "JSXElement") return INLINE_ELEMENTS.has(tagName(child));
+        return child.type !== "JSXFragment";
+    };
+
     /** The lines of one inline child. The JSX inside an expression goes to `visit`. */
-    const linesOf = (child : ts.JsxChild) : { lines : Line[]; words : boolean } => {
-        if (ts.isJsxText(child)) {
-            const start = child.getFullStart();
-            const raw = text.slice(start, child.getEnd());
-            return { lines : splitLines(raw, start), words : /\p{L}/u.test(raw) };
+    const linesOf = (child : JsxChild) : { lines : Line[]; words : boolean } => {
+        if (child.type === "JSXText") {
+            const raw = sourceOf(child);
+            return { lines : splitLines(raw, child.start!), words : /\p{L}/u.test(raw) };
         }
-        if (ts.isJsxExpression(child)) {
-            if (!child.expression) return { lines : [], words : false };
-            ts.forEachChild(child.expression, visit);
-            return { lines : [{ text : "{x}", offset : child.getStart() }], words : false };
+        if (child.type === "JSXExpressionContainer" || child.type === "JSXSpreadChild") {
+            // Only a comment, or nothing, is between the braces.
+            if (child.expression.type === "JSXEmptyExpression") return { lines : [], words : false };
+            visit(child.expression);
+            return { lines : [{ text : "{x}", offset : child.start! }], words : false };
         }
-        if (ts.isJsxElement(child) || ts.isJsxSelfClosingElement(child)) {
+        if (child.type === "JSXElement") {
             const name = tagName(child);
-            if (ts.isJsxSelfClosingElement(child) || CODE_ELEMENTS.has(name)) {
-                if (ts.isJsxSelfClosingElement(child) || name === "br") return { lines : [], words : false };
-                return { lines : [{ text : "`x`", offset : child.getStart() }], words : false };
-            }
-            visitAttributes(child.openingElement.attributes);
+            if (child.openingElement.selfClosing || name === "br") return { lines : [], words : false };
+            if (CODE_ELEMENTS.has(name)) return { lines : [{ text : "`x`", offset : child.start! }], words : false };
+            visitAttributes(child.openingElement);
             const parts = child.children.map(linesOf);
             return { lines : parts.flatMap(part => part.lines), words : parts.some(part => part.words) };
         }
         return { lines : [], words : false };
     };
 
-    const addRun = (children : readonly ts.JsxChild[], kind : ProseBlock["kind"], depth : number) : void => {
+    const addRun = (children : readonly JsxChild[], kind : ProseBlock["kind"], depth : number) : void => {
         const parts = children.map(linesOf);
         if (parts.some(part => part.words)) push(kind, parts.flatMap(part => part.lines), depth);
     };
 
-    const visitChildren = (children : ts.NodeArray<ts.JsxChild>, name : string) : void => {
+    const visitChildren = (parent : JSXElement | JSXFragment, name : string) : void => {
         const { kind, depth } = kindOf(name);
-        let run : ts.JsxChild[] = [];
-        for (const child of children) {
+        let run : JsxChild[] = [];
+        for (const child of parent.children) {
             if (isInline(child)) {
                 run.push(child);
                 continue;
@@ -110,38 +128,34 @@ export function extractJsxText(text : string, fileName : string) : Extraction {
         addRun(run, kind, depth);
     };
 
-    function visitAttributes(attributes : ts.JsxAttributes) : void {
-        for (const property of attributes.properties) {
-            if (!ts.isJsxAttribute(property) || !property.initializer) continue;
-            const value = property.initializer;
-            if (ts.isJsxExpression(value)) {
-                if (value.expression) ts.forEachChild(value.expression, visit);
+    function visitAttributes(element : JSXOpeningElement) : void {
+        for (const attribute of element.attributes) {
+            if (attribute.type !== "JSXAttribute" || !attribute.value) continue;
+            const value = attribute.value;
+            if (value.type !== "StringLiteral") {
+                visit(value);
                 continue;
             }
-            if (!TEXT_ATTRIBUTES.has(property.name.getText())) continue;
-            if (ts.isStringLiteral(value) && /\p{L}/u.test(value.text)) {
-                push("table-cell", [{ text : value.text, offset : value.getStart() + 1 }], 0);
-            }
+            if (!TEXT_ATTRIBUTES.has(sourceOf(attribute.name))) continue;
+            // The source text between the quotes, so that the offsets agree with the file
+            const shown = text.slice(value.start! + 1, value.end! - 1);
+            if (/\p{L}/u.test(shown)) push("table-cell", [{ text : shown, offset : value.start! + 1 }], 0);
         }
     }
 
-    function visit(node : ts.Node) : void {
-        if (ts.isJsxElement(node)) {
-            visitAttributes(node.openingElement.attributes);
-            visitChildren(node.children, tagName(node));
+    function visit(node : Node) : void {
+        if (node.type === "JSXElement") {
+            visitAttributes(node.openingElement);
+            visitChildren(node, tagName(node));
             return;
         }
-        if (ts.isJsxSelfClosingElement(node)) {
-            visitAttributes(node.attributes);
+        if (node.type === "JSXFragment") {
+            visitChildren(node, "fragment");
             return;
         }
-        if (ts.isJsxFragment(node)) {
-            visitChildren(node.children, "fragment");
-            return;
-        }
-        ts.forEachChild(node, visit);
+        forEachChild(node, visit);
     }
 
-    visit(sourceFile);
+    if (code.program !== null) visit(code.program);
     return { blocks, suppressions : [] };
 }

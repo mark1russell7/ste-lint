@@ -1,5 +1,21 @@
 # @mark1russell7/ste-lint
 
+## 0.12.1
+
+### Patch Changes
+
+- 626fe8d: The tool reads a changeset (`.changeset/*.md`) as its line in the changelog, which has a commit hash before the text.
+  
+  The hash is one more word of the first sentence. A changeset with a first sentence of 25 words passed, and then its changelog failed. The tool finds this problem in the changeset, at the line of the sentence. To examine the changesets, add `.changeset/*.md` to `include`.
+  
+  PATCH: a feature before 1.0.0, and no export changes.
+- 626fe8d: The tool reads code with `@babel/parser` and `js-tokens` in place of the TypeScript 6 compiler. The compiler is not a dependency, so a project can use TypeScript 7.
+  
+  - The tool also examines the text of a JSX element that is a full expression or the value of an attribute, for example `note={<p>Text</p>}`.
+  - A TSX or JSX file with a syntax error gives a message, because the tool then examines only its doc comments. The option `onSyntaxError` of the linter gives the same data.
+  
+  PATCH: a feature before 1.0.0, and no export changes.
+
 ## 0.12.0
 
 ### Minor Changes

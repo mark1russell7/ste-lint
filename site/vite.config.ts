@@ -12,8 +12,6 @@ export default defineConfig({
   base,
   build: {
     target: "es2022",
-    // The doc comment mode loads the TypeScript compiler as a separate file, only when the user selects that mode.
-    chunkSizeWarningLimit: 4000,
   },
   define: {
     __BUILD__: JSON.stringify({ sha: (env["GITHUB_SHA"] ?? "local").slice(0, 7), date: new Date().toISOString().slice(0, 10), version: pkg.version }),

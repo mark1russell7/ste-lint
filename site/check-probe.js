@@ -30,3 +30,12 @@ check("the left arrow goes from the first filter to the last", kind() === "word"
 check("the filter shows the word list only", await until(() => $$("#catalog .rule-card").length === 0), `${$$("#catalog .rule-card").length} cards`);
 press("#kind-filter", "ArrowRight");
 check("the right arrow goes back to the first filter", kind() === "all" && stops() === 1, `${kind()}, ${stops()} focus stops`);
+
+// The mode of the doc comments loads the parser of the code on demand, in its own chunk.
+const sample = $("#sample");
+sample.value = "doc";
+sample.dispatchEvent(new Event("change", { bubbles: true }));
+check("the TypeScript sample gives the findings of its doc comments", await until(() => rules().includes("modal-verb")), rules().join(", "));
+
+type("#editor", "/** This function gives the version. */\nexport const should = <T,>(value: T): T => value;\n");
+check("the code of a TypeScript text gives no findings", await until(() => findings().length === 0 && $("#findings li.empty") !== null), rules().join(", "));

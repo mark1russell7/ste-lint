@@ -13,6 +13,10 @@
  * and `aria-label`) are blocks too, when they are string literals.
  */
 import type { Extraction } from "./markdown.js";
-/** This function extracts the text blocks of the JSX of a file. */
-export declare function extractJsxText(text: string, fileName: string): Extraction;
+import { type ParsedCode } from "./parse.js";
+/**
+ * This function extracts the text blocks of the JSX of a file. A file with a
+ * syntax error has no syntax tree, and thus it gives no blocks.
+ */
+export declare function extractJsxText(text: string, fileName: string, code?: ParsedCode): Extraction;
 //# sourceMappingURL=jsx.d.ts.map
