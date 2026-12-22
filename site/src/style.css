@@ -425,7 +425,9 @@ button.primary {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
-/* The backdrop and the text area have the same font, padding and wrap, so the marks of the backdrop are under the words. */
+/* The backdrop and the text area have the same font, padding and wrap, so the marks of the backdrop are under the words.
+   The backdrop has the full text and gives the box its height. The text area fills the box. Thus the text area shows all
+   its lines in each font and at each width, and no script measures them. */
 .backdrop,
 .editor textarea {
   margin: 0;
@@ -439,18 +441,18 @@ button.primary {
 }
 
 .backdrop {
-  position: absolute;
-  inset: 0;
+  min-height: 320px;
   color: transparent;
   overflow: hidden;
   pointer-events: none;
 }
 
 .editor textarea {
-  position: relative;
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  min-height: 320px;
+  height: 100%;
   border: 0;
   outline: none;
   resize: none;
