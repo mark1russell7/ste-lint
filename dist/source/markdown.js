@@ -2,6 +2,7 @@
  * Prose extraction from Markdown and MDX files.
  */
 import { parseBlocks } from "./blocks.js";
+import { changelogEntry } from "./changeset.js";
 import { splitLines } from "./lines.js";
 import { SuppressionCollector } from "./suppressions.js";
 /** This function removes YAML (`---`) or TOML (`+++`) front matter at the start of the file. */
@@ -24,7 +25,10 @@ export function blockRange(block) {
 }
 /** This function extracts the prose blocks and the suppressions of a Markdown or MDX file. */
 export function extractMarkdown(text, options) {
-    const lines = stripFrontMatter(splitLines(text));
+    const all = splitLines(text);
+    const body = stripFrontMatter(all);
+    const entry = options.changeset === true ? changelogEntry(all, body) : null;
+    const lines = entry?.lines ?? body;
     const collector = new SuppressionCollector();
     const blocks = [];
     const origin = { source: options.mdx ? "mdx" : "markdown", tsdocSection: null, tsdocTag: null };
@@ -37,6 +41,7 @@ export function extractMarkdown(text, options) {
         collector.block(range.start, range.end);
         blocks.push({ block, origin });
     }
-    return { blocks, suppressions: collector.finish(text.length) };
+    const suppressions = collector.finish(text.length);
+    return entry === null ? { blocks, suppressions } : { blocks, suppressions, textStart: entry.textStart };
 }
 //# sourceMappingURL=markdown.js.map

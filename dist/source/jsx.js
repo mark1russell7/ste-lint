@@ -60,8 +60,8 @@ export function extractJsxText(text, fileName, code = parseCode(text, fileName))
     const push = (kind, lines, depth) => {
         blocks.push({ block: { kind, lines, list: null, quote: false, headingDepth: depth, tableHeader: false }, origin: ORIGIN });
     };
-    const textOf = (node) => text.slice(node.start, node.end);
-    const tagName = (element) => textOf(element.openingElement.name);
+    const sourceOf = (node) => text.slice(node.start, node.end);
+    const tagName = (element) => sourceOf(element.openingElement.name);
     /** A child whose text stays in the text of its parent. */
     const isInline = (child) => {
         if (child.type === "JSXElement")
@@ -71,7 +71,7 @@ export function extractJsxText(text, fileName, code = parseCode(text, fileName))
     /** The lines of one inline child. The JSX inside an expression goes to `visit`. */
     const linesOf = (child) => {
         if (child.type === "JSXText") {
-            const raw = textOf(child);
+            const raw = sourceOf(child);
             return { lines: splitLines(raw, child.start), words: /\p{L}/u.test(raw) };
         }
         if (child.type === "JSXExpressionContainer" || child.type === "JSXSpreadChild") {
@@ -121,7 +121,7 @@ export function extractJsxText(text, fileName, code = parseCode(text, fileName))
                 visit(value);
                 continue;
             }
-            if (!TEXT_ATTRIBUTES.has(textOf(attribute.name)))
+            if (!TEXT_ATTRIBUTES.has(sourceOf(attribute.name)))
                 continue;
             // The source text between the quotes, so that the offsets agree with the file
             const shown = text.slice(value.start + 1, value.end - 1);

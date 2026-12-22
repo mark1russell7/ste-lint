@@ -90,6 +90,21 @@ describe("runCli", () => {
         expect(result.stdout).not.toContain("notes.txt");
     });
 
+    it("lints a changeset as its line in a changelog", () => {
+        mkdirSync(join(root, ".changeset"));
+        const words = "The tool reads each file of the project and gives the line and the column of each problem that the rules find in the text.";
+        expect(words.split(" ")).toHaveLength(25);
+        writeFileSync(join(root, ".changeset", "blue-cats-run.md"), `---\n"a": patch\n---\n\n${words}\n`);
+        writeFileSync(join(root, ".changeset", "README.md"), `# Changesets\n\n${words}\n`);
+        const result = run([".changeset/*.md"]);
+        expect(result.code).toBe(1);
+        expect(result.stdout).toContain("26 words");
+        expect(result.stdout).toContain("blue-cats-run.md");
+        expect(result.stdout).not.toContain("README.md");
+        writeFileSync(join(root, ".changeset", "blue-cats-run.md"), `---\n"a": patch\n---\n\n${words.replace(" in the text", "")}\n`);
+        expect(run([".changeset/*.md"]).code).toBe(0);
+    });
+
     it("writes JSON", () => {
         writeFileSync(join(root, "README.md"), "Our tool.\n");
         const result = run(["--format", "json"]);

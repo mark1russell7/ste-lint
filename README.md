@@ -21,6 +21,12 @@ Each code span, `{@link ...}` tag, URL and quoted text counts as one word (STE R
 
 Headings and table cells are fragments. They get only the word rules, not the sentence rules or the paragraph rule.
 
+### Changesets
+
+In a changelog, [Changesets](https://github.com/changesets/changesets) puts a commit hash before the text of each changeset. An example is `- 0123abc: The tool is faster.` The hash is one more word of the first sentence. Thus, a changeset with a first sentence of 25 words gives a changelog with a sentence of 26 words.
+
+The tool reads each `.changeset/*.md` file as its line in the changelog, so it finds this problem before the release. To examine the changesets of a project, add `.changeset/*.md` to the `include` patterns. The tool uses the default format of Changesets (`@changesets/cli/changelog`). Other formats can add more words.
+
 ## Rules
 
 | ID | Default | STE rule | What the rule finds |

@@ -8,6 +8,7 @@ import type { ResolvedConfig } from "./config-core.js";
 import { buildLexicon, type Lexicon } from "./lexicon.js";
 import { RULES, type Rule } from "./rules/index.js";
 import { WordListMatcher } from "./rules/word-list-matcher.js";
+import { isChangesetPath } from "./source/changeset.js";
 import { LineIndex } from "./source/lines.js";
 import { extractMarkdown, type Extraction } from "./source/markdown.js";
 import { isSuppressed } from "./source/suppressions.js";
@@ -82,6 +83,7 @@ export class ProseLinter {
         const extraction = this.extract(text, path);
         if (extraction.syntaxError !== undefined) this.onSyntaxError?.(path, extraction.syntaxError);
         const lineIndex = new LineIndex(text);
+        const textStart = extraction.textStart ?? 0;
         type Raw = { ruleId : RuleId; severity : Severity; start : number; end : number; message : string; eachWord : boolean };
         const raw : Raw[] = [];
         for (const block of extraction.blocks) {
@@ -116,7 +118,7 @@ export class ProseLinter {
             .filter((finding) => !isSuppressed(extraction.suppressions, finding.ruleId, finding.start))
             .sort((a, b) => a.start - b.start || a.end - b.end || a.ruleId.localeCompare(b.ruleId))
             .map((finding) => {
-                const start = lineIndex.position(finding.start);
+                const start = lineIndex.position(Math.max(finding.start, textStart));
                 const end = lineIndex.position(Math.max(finding.start, finding.end));
                 return {
                     file : path,
@@ -135,7 +137,7 @@ export class ProseLinter {
         const kind = fileKind(path);
         if (kind === "typescript") return this.extractCode === null ? { blocks : [], suppressions : [] } : this.extractCode(text, path);
         if (kind === null) return { blocks : [], suppressions : [] };
-        return extractMarkdown(text, { mdx : kind === "mdx" });
+        return extractMarkdown(text, { mdx : kind === "mdx", changeset : isChangesetPath(path) });
     }
 }
 

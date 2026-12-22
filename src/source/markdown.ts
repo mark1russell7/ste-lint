@@ -4,6 +4,7 @@
 
 import type { ExtractedBlock } from "../units.js";
 import { parseBlocks, type ProseBlock } from "./blocks.js";
+import { changelogEntry } from "./changeset.js";
 import { splitLines, type Line } from "./lines.js";
 import { SuppressionCollector, type Suppression } from "./suppressions.js";
 
@@ -12,6 +13,11 @@ export type Extraction = {
     readonly suppressions : readonly Suppression[];
     /** The syntax error that hid a part of the text from the linter, for example the JSX text. */
     readonly syntaxError? : string;
+    /**
+     * The file offset where the text of the file starts, when the blocks have
+     * added text before it. A finding does not start before this offset.
+     */
+    readonly textStart? : number;
 };
 
 /** This function removes YAML (`---`) or TOML (`+++`) front matter at the start of the file. */
@@ -32,9 +38,18 @@ export function blockRange(block : ProseBlock) : { start : number; end : number 
     return { start : first.offset, end : last.offset + last.text.length };
 }
 
+export type MarkdownOptions = {
+    readonly mdx : boolean;
+    /** True for a changeset. The function then reads the text as the list item that a changelog shows. */
+    readonly changeset? : boolean;
+};
+
 /** This function extracts the prose blocks and the suppressions of a Markdown or MDX file. */
-export function extractMarkdown(text : string, options : { readonly mdx : boolean }) : Extraction {
-    const lines = stripFrontMatter(splitLines(text));
+export function extractMarkdown(text : string, options : MarkdownOptions) : Extraction {
+    const all = splitLines(text);
+    const body = stripFrontMatter(all);
+    const entry = options.changeset === true ? changelogEntry(all, body) : null;
+    const lines = entry?.lines ?? body;
     const collector = new SuppressionCollector();
     const blocks : ExtractedBlock[] = [];
     const origin = { source : options.mdx ? "mdx" as const : "markdown" as const, tsdocSection : null, tsdocTag : null };
@@ -47,5 +62,6 @@ export function extractMarkdown(text : string, options : { readonly mdx : boolea
         collector.block(range.start, range.end);
         blocks.push({ block, origin });
     }
-    return { blocks, suppressions : collector.finish(text.length) };
+    const suppressions = collector.finish(text.length);
+    return entry === null ? { blocks, suppressions } : { blocks, suppressions, textStart : entry.textStart };
 }
