@@ -20,3 +20,12 @@ type("#editor", "Restart the server.");
 check("an STE text gives no findings", await until(() => findings().length === 0 && $("#findings li.empty") !== null), rules().join(", "));
 
 check("the rules explorer shows the rule cards", $$("#catalog .rule-card").length >= 10, `${$$("#catalog .rule-card").length} cards`);
+
+// The mode of the doc comments loads the parser of the code on demand, in its own chunk.
+const sample = $("#sample");
+sample.value = "doc";
+sample.dispatchEvent(new Event("change", { bubbles: true }));
+check("the TypeScript sample gives the findings of its doc comments", await until(() => rules().includes("modal-verb")), rules().join(", "));
+
+type("#editor", "/** This function gives the version. */\nexport const should = <T,>(value: T): T => value;\n");
+check("the code of a TypeScript text gives no findings", await until(() => findings().length === 0 && $("#findings li.empty") !== null), rules().join(", "));

@@ -170,7 +170,11 @@ export function runCli(argv : readonly string[], io : CliIo) : number {
         return explicit ? 2 : 0;
     }
 
-    const linter = new Linter(config, buildLexicon(config, dictionary));
+    const linter = new Linter(config, buildLexicon(config, dictionary), {
+        onSyntaxError : (path, message) => {
+            io.stderr(`ste-lint: ${path} has a syntax error: ${message}. The tool examined its doc comments, but not its JSX text.\n`);
+        },
+    });
     const findings : Finding[] = [];
     let failed = false;
     for (const file of files) {

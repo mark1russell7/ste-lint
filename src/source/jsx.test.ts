@@ -43,4 +43,27 @@ describe("extractJsxText", () => {
         const source = "const a = <p>Read the <Link to=\"/docs\">documentation</Link> first.</p>;";
         expect(blocksOf(source).map(b => b.text)).toEqual(["Read the |documentation| first."]);
     });
+
+    it("gives the text of an element that is a full expression or the value of an attribute", () => {
+        const source = "const a = <Page note={<p>The note.</p>}>{<b>The body.</b>}</Page>;";
+        expect(blocksOf(source).map(b => b.text)).toEqual(["The note.", "The body."]);
+    });
+
+    it("reads an expression with only a comment as no text", () => {
+        expect(blocksOf("const a = <p>One{/* no */} two{}.</p>;").map(b => b.text)).toEqual(["One| two|."]);
+    });
+
+    it("reads a component with type arguments and a fragment", () => {
+        const source = "const a = <><Table<Row> title=\"The rows\">Some rows.</Table>Last text.</>;";
+        expect(blocksOf(source).map(b => b.text)).toEqual(["The rows", "Some rows.", "Last text."]);
+    });
+
+    it("keeps the entities of the source text, so that the offsets agree with the file", () => {
+        const source = "const a = <p title='A &amp; B'>C &lt; D</p>;";
+        expect(blocksOf(source).map(b => [b.text, b.offset])).toEqual([["A &amp; B", source.indexOf("A &")], ["C &lt; D", source.indexOf("C &")]]);
+    });
+
+    it("gives no blocks for a file with a syntax error", () => {
+        expect(blocksOf("const a = <p>Some text.</p")).toEqual([]);
+    });
 });
