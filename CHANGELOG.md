@@ -1,5 +1,11 @@
 # @mark1russell7/ste-lint
 
+## 0.12.2
+
+### Patch Changes
+
+- 4eba6a6: The package comes from a build with newer versions of the build tools. Its API does not change.
+
 ## 0.12.1
 
 ### Patch Changes
