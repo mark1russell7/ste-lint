@@ -2,7 +2,8 @@
 import { marked } from "marked";
 import install from "../content/install.md?raw";
 import why from "../content/why.md?raw";
-import { byId, copyText, h, setupNav, setupTheme } from "./chrome.ts";
+import { byId, copyText, h, setupTheme } from "@mark1russell7/site-pages/chrome";
+import { setupNav } from "./chrome.ts";
 import { Explorer } from "./explorer.ts";
 import { decodeShare } from "./model.ts";
 import { Playground } from "./playground.ts";
@@ -23,7 +24,7 @@ function renderProse(article: HTMLElement, markdown: string, titleId: string): v
   }
 }
 
-setupTheme(byId<HTMLButtonElement>("theme"));
+setupTheme(byId<HTMLButtonElement>("theme"), "ste-lint-theme");
 setupNav(byId("links"));
 renderProse(byId("why"), why, "why-title");
 renderProse(byId("install"), install, "install-title");
