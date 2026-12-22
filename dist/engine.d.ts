@@ -23,6 +23,8 @@ export type ProseLinterOptions = {
      * package (`extractCode`) needs the `typescript` package.
      */
     readonly extractCode?: CodeExtractor;
+    /** The day of the run (`YYYY-MM-DD`, UTC), for the rules with a day `failsFrom`. The default is the day of the clock. */
+    readonly today?: string;
 };
 /**
  * A linter for one configuration, for text in memory. It makes the lexicon
@@ -33,6 +35,7 @@ export declare class ProseLinter {
     private readonly wordList;
     private readonly rules;
     private readonly extractCode;
+    private readonly today;
     readonly config: ResolvedConfig;
     constructor(config: ResolvedConfig, lexicon?: Lexicon, options?: ProseLinterOptions);
     /** The prose units of a file. */

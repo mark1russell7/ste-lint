@@ -5,6 +5,7 @@
  */
 
 import type { ResolvedConfig } from "./config-core.js";
+import { settle, utcDay } from "./fails-from.js";
 import { buildLexicon, type Lexicon } from "./lexicon.js";
 import { RULES, type Rule } from "./rules/index.js";
 import { WordListMatcher } from "./rules/word-list-matcher.js";
@@ -38,6 +39,8 @@ export type ProseLinterOptions = {
      * package (`extractCode`) needs the `typescript` package.
      */
     readonly extractCode? : CodeExtractor;
+    /** The day of the run (`YYYY-MM-DD`, UTC), for the rules with a day `failsFrom`. The default is the day of the clock. */
+    readonly today? : string;
 };
 
 /**
@@ -49,6 +52,7 @@ export class ProseLinter {
     private readonly wordList : WordListMatcher;
     private readonly rules : ReadonlyArray<{ readonly rule : Rule; readonly override : Severity | null }>;
     private readonly extractCode : CodeExtractor | null;
+    private readonly today : string;
     readonly config : ResolvedConfig;
 
     constructor(config : ResolvedConfig, lexicon? : Lexicon, options : ProseLinterOptions = {}) {
@@ -56,6 +60,7 @@ export class ProseLinter {
         this.lexicon = lexicon ?? buildLexicon(config);
         this.wordList = new WordListMatcher(config.wordList);
         this.extractCode = options.extractCode ?? null;
+        this.today = options.today ?? utcDay(new Date());
         this.rules = RULES.flatMap((rule) => {
             const setting = config.rules[rule.id];
             if (setting === "off" || (setting === undefined && rule.enabledByDefault === false)) return [];
@@ -73,7 +78,7 @@ export class ProseLinter {
     lintText(text : string, path : string) : Finding[] {
         const extraction = this.extract(text, path);
         const lineIndex = new LineIndex(text);
-        type Raw = { ruleId : RuleId; severity : Severity; start : number; end : number; message : string; eachWord : boolean };
+        type Raw = { ruleId : RuleId; severity : Severity; start : number; end : number; message : string; failsFrom? : string; eachWord : boolean };
         const raw : Raw[] = [];
         for (const block of extraction.blocks) {
             const unit = buildUnit(block, this.lexicon);
@@ -88,7 +93,7 @@ export class ProseLinter {
                     report : (report) => {
                         raw.push({
                             ruleId : rule.id,
-                            severity : override ?? report.severity ?? rule.defaultSeverity,
+                            ...settle({ override, severity : report.severity ?? rule.defaultSeverity, failsFrom : report.failsFrom ?? rule.failsFrom, today : this.today }),
                             start : report.start,
                             end : report.end,
                             message : report.message,
@@ -118,6 +123,7 @@ export class ProseLinter {
                     ruleId : finding.ruleId,
                     severity : finding.severity,
                     message : finding.message,
+                    ...(finding.failsFrom === undefined ? {} : { failsFrom : finding.failsFrom }),
                 };
             });
     }

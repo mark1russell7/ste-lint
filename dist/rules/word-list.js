@@ -18,7 +18,7 @@ export const wordList = {
                 let message = entry.suggest === null ? `Remove "${found}".` : `Write ${entry.suggest}, not "${found}".`;
                 if (entry.note !== null)
                     message += ` ${entry.note}`;
-                context.report({ ...tokenRange(sentence.tokens, match.from, match.to), message, severity: entry.severity });
+                context.report({ ...tokenRange(sentence.tokens, match.from, match.to), message, severity: entry.severity, ...(entry.failsFrom === undefined ? {} : { failsFrom: entry.failsFrom }) });
             }
         }
     },

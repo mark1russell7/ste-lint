@@ -6,6 +6,7 @@
  */
 export { baseConfig, CONFIG_FILE_NAME, ConfigError, DEFAULT_IGNORE, DEFAULT_INCLUDE, DEFAULT_LIMITS, DICTIONARY_ENV, findConfigFile, loadConfig, mergeWordList, resolveConfig, validateConfig, type BaseConfigOptions, type Limits, type LimitsConfig, type ResolvedConfig, type SteConfigFile, type WordListEntryConfig, } from "./config.js";
 export { Dictionary, DICTIONARY_FORMAT, DictionaryError, loadDictionary, parseDictionary, type DictionaryEntry, type DictionaryLookup } from "./dictionary.js";
+export { RULE_WARN_DAYS } from "./fails-from.js";
 export { formatJson, formatText, summarize, type RuleCount, type Summary } from "./format.js";
 export { buildLexicon, type Lexicon } from "./lexicon.js";
 export { ProseLinter, type CodeExtractor, type ProseLinterOptions } from "./engine.js";

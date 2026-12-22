@@ -17,6 +17,8 @@ export type Report = {
     readonly message: string;
     /** The severity of this finding, when it is not the default severity of the rule (for example a word list entry). */
     readonly severity?: Severity;
+    /** The first day on which this finding counts, when it is not the day of the rule (for example a word list entry). */
+    readonly failsFrom?: string;
 };
 export type RuleContext = {
     readonly config: ResolvedConfig;
@@ -34,6 +36,13 @@ export type Rule = {
     readonly defaultSeverity: Severity;
     /** False when the rule examines a file only if the configuration turns it on. The default is true. */
     readonly enabledByDefault?: boolean;
+    /**
+     * The first day (`YYYY-MM-DD`, UTC) on which a finding of the rule counts. Before that day, each finding is a warning, and
+     * `--max-warnings` does not count it. A new version of this package reaches each repository through an update pull request.
+     * A new rule that fails at once blocks that pull request. Thus each new rule gives a day at least 14 days after its release
+     * (`RULE_WARN_DAYS`). A severity in the configuration applies at once.
+     */
+    readonly failsFrom?: string;
     readonly scope: RuleScope;
     check(unit: ProseUnit, context: RuleContext): void;
 };

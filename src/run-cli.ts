@@ -46,6 +46,7 @@ or the default patterns. Patterns are relative to the working directory.
 Options:
   --format <text|json>  The output format. The default is "text".
   --max-warnings <n>    Exit with code 1 when there are more than n warnings.
+                        A finding of a new rule does not count until its day.
   --config <path>       Use this configuration file.
   -h, --help            Show this help.
 
@@ -184,9 +185,11 @@ export function runCli(argv : readonly string[], io : CliIo) : number {
 
     const summary = summarize(findings, files.length);
     io.stdout(options.format === "json" ? formatJson(findings, summary) : formatText(findings, summary));
-    const tooManyWarnings = options.maxWarnings !== null && summary.warnings > options.maxWarnings;
+    // A finding of a new rule does not count until its day, so the update of this package does not fail at once.
+    const counted = findings.filter((finding) => finding.severity === "warning" && finding.failsFrom === undefined).length;
+    const tooManyWarnings = options.maxWarnings !== null && counted > options.maxWarnings;
     if (tooManyWarnings && options.format === "text") {
-        io.stderr(`ste-lint: ${summary.warnings} warnings. The maximum is ${options.maxWarnings}.\n`);
+        io.stderr(`ste-lint: ${counted} warnings. The maximum is ${options.maxWarnings}.\n`);
     }
     if (failed) return 2;
     return summary.errors > 0 || tooManyWarnings ? 1 : 0;

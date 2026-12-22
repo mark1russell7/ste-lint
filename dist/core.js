@@ -8,6 +8,7 @@
 export { baseConfig, CONFIG_FILE_NAME, ConfigError, DEFAULT_IGNORE, DEFAULT_INCLUDE, DEFAULT_LIMITS, DICTIONARY_ENV, mergeWordList, validateConfig, } from "./config-core.js";
 export { Dictionary, DICTIONARY_FORMAT, DictionaryError, parseDictionary } from "./dictionary-core.js";
 export { fileKind, ProseLinter } from "./engine.js";
+export { RULE_WARN_DAYS } from "./fails-from.js";
 export { formatJson, formatText, summarize } from "./format.js";
 export { buildLexicon } from "./lexicon.js";
 export { getRule, RULES } from "./rules/index.js";

@@ -8,8 +8,8 @@ import { extractCode } from "./source/code.js";
 export { fileKind } from "./engine.js";
 /** A linter for one configuration. It makes the lexicon and the word list matcher one time. */
 export class Linter extends ProseLinter {
-    constructor(config, lexicon) {
-        super(config, lexicon, { extractCode });
+    constructor(config, lexicon, options = {}) {
+        super(config, lexicon, { ...options, extractCode });
     }
     /** The findings in a file on disk. `displayPath` is the file name in the findings. */
     lintFile(path, displayPath = path) {

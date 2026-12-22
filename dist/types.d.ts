@@ -13,6 +13,8 @@ export type Finding = {
     readonly ruleId: RuleId;
     readonly severity: Severity;
     readonly message: string;
+    /** The day (`YYYY-MM-DD`, UTC) from which this finding counts. Until that day the finding is a warning that `--max-warnings` does not count. */
+    readonly failsFrom?: string;
 };
 export declare function isRuleId(value: string): value is RuleId;
 //# sourceMappingURL=types.d.ts.map

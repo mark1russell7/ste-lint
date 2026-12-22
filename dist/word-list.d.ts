@@ -28,6 +28,8 @@ export type WordListEntry = {
     readonly verbOnly: boolean;
     /** A special context: "reference" finds "see" only where it tells the reader to look at other text. */
     readonly context: "reference" | null;
+    /** The first day (`YYYY-MM-DD`, UTC) on which a finding of this entry counts. Refer to `Rule.failsFrom`. */
+    readonly failsFrom?: string;
 };
 /** The default word list. */
 export declare const DEFAULT_WORD_LIST: readonly WordListEntry[];

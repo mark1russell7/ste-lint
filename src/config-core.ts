@@ -219,6 +219,8 @@ export function mergeWordList(defaults : readonly WordListEntry[], overrides : r
             severity : (override.severity as Severity | undefined) ?? base?.severity ?? "error",
             verbOnly : override.verbOnly ?? base?.verbOnly ?? false,
             context : base?.context ?? null,
+            // A severity in the configuration is the decision of the project, so it applies at once.
+            ...(override.severity === undefined && base?.failsFrom !== undefined ? { failsFrom : base.failsFrom } : {}),
         };
         entries.set(id, merged);
     }

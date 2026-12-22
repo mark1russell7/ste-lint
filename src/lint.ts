@@ -5,7 +5,7 @@
 
 import { readFileSync } from "node:fs";
 import type { ResolvedConfig } from "./config.js";
-import { ProseLinter } from "./engine.js";
+import { ProseLinter, type ProseLinterOptions } from "./engine.js";
 import type { Lexicon } from "./lexicon.js";
 import { extractCode } from "./source/code.js";
 import type { Finding } from "./types.js";
@@ -14,8 +14,8 @@ export { fileKind, type FileKind } from "./engine.js";
 
 /** A linter for one configuration. It makes the lexicon and the word list matcher one time. */
 export class Linter extends ProseLinter {
-    constructor(config : ResolvedConfig, lexicon? : Lexicon) {
-        super(config, lexicon, { extractCode });
+    constructor(config : ResolvedConfig, lexicon? : Lexicon, options : Pick<ProseLinterOptions, "today"> = {}) {
+        super(config, lexicon, { ...options, extractCode });
     }
 
     /** The findings in a file on disk. `displayPath` is the file name in the findings. */

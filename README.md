@@ -39,6 +39,8 @@ Headings and table cells are fragments. They get only the word rules, not the se
 | `ing-verb` | warning | 3.5 | An `-ing` form that the text uses as a verb. |
 | `unknown-word` | warning | 1.1, 1.5, 1.12 | A word that is not in the local dictionary or the project glossary. This rule is active only with a dictionary. |
 
+A new rule, or a new entry of the default word list, has a day `failsFrom`, at least 14 days after its release. Until that day, its findings are warnings that `--max-warnings` does not count. Thus an update of the package does not fail a repository at once. A severity in `ste.config.json` applies at once.
+
 ## Installation
 
 Add the package from npm as a development dependency of the root of the repository:
