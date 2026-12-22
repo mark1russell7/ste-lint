@@ -1,7 +1,7 @@
 // The rules explorer: each rule and each entry of the word list, with a search, filters and the examples.
 import { DEFAULT_WORD_LIST, type CodeExtractor } from "@mark1russell7/ste-lint/core";
+import { byId, h, Segmented } from "@mark1russell7/site-pages/chrome";
 import { buildCatalog, filterCatalog, NO_FILTER, type CatalogFilter, type CatalogItem } from "./catalog.ts";
-import { byId, h, Segmented } from "./chrome.ts";
 import type { Example } from "./examples.ts";
 import { exampleRequest, lintExample, type LoadRequest } from "./lint.ts";
 import { segments, SPAN_RULES, typographic, viewFindings } from "./model.ts";

@@ -20,3 +20,13 @@ type("#editor", "Restart the server.");
 check("an STE text gives no findings", await until(() => findings().length === 0 && $("#findings li.empty") !== null), rules().join(", "));
 
 check("the rules explorer shows the rule cards", $$("#catalog .rule-card").length >= 10, `${$$("#catalog .rule-card").length} cards`);
+
+// The arrow keys move the choice of a filter and the focus. The choice goes around at each end.
+const press = (target, key) => $(target)?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+const kind = () => $('#kind-filter [aria-checked="true"]')?.dataset.value;
+const stops = () => $$("#kind-filter button").filter((button) => button.tabIndex === 0).length;
+press("#kind-filter", "ArrowLeft");
+check("the left arrow goes from the first filter to the last", kind() === "word" && document.activeElement?.dataset.value === "word", kind());
+check("the filter shows the word list only", await until(() => $$("#catalog .rule-card").length === 0), `${$$("#catalog .rule-card").length} cards`);
+press("#kind-filter", "ArrowRight");
+check("the right arrow goes back to the first filter", kind() === "all" && stops() === 1, `${kind()}, ${stops()} focus stops`);

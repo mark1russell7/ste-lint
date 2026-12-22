@@ -1,6 +1,6 @@
 // The playground: the editor with the marks of the findings, the list of the findings, the counts by rule and the settings.
 import { DEFAULT_LIMITS, DEFAULT_WORD_LIST, parseDictionary, type CodeExtractor, type Dictionary, type Limits, type RuleId } from "@mark1russell7/ste-lint/core";
-import { byId, copyText, h, Segmented } from "./chrome.ts";
+import { byId, copyText, h, Segmented } from "@mark1russell7/site-pages/chrome";
 import { configFile, DEFAULT_SETTINGS, loadCodeExtractor, makeLinter, wordsDictionary, type LoadRequest, type RuleSettings, type Settings } from "./lint.ts";
 import {
   applyFix,
@@ -89,7 +89,7 @@ export class Playground {
       url.search = encodeShare(this.editor.value, this.mode);
       url.hash = "playground";
       history.replaceState(null, "", url);
-      void copyText(share, url.href, "Link copied");
+      void copyText(share, url.href, { copied: "Link copied" });
     });
     new ResizeObserver(() => this.fit()).observe(this.editor);
     // The web font loads after the first fit and changes the line breaks, so the text area fits its text again.
