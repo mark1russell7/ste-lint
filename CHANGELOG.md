@@ -1,5 +1,11 @@
 # @mark1russell7/ste-lint
 
+## 0.12.3
+
+### Patch Changes
+
+- ae0ac19: New rule `code-font`. It finds code that is not in code font: a call, a name, a flag, a package, a file name or a command. The rule is off, and a project turns it on in `rules`.
+
 ## 0.12.2
 
 ### Patch Changes
