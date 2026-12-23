@@ -56,6 +56,7 @@ export const codeFont : Rule = {
     ste : "8.6",
     defaultSeverity : "error",
     enabledByDefault : false,
+    failsFrom : "2027-01-06",
     scope : "word",
     check(unit, context) {
         forEachToken(unit, (tokens, i) => {

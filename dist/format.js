@@ -34,7 +34,7 @@ export function formatText(findings, summary) {
         const positions = list.map((finding) => `${finding.line}:${finding.column}`);
         const width = Math.max(...positions.map((position) => position.length));
         list.forEach((finding, index) => {
-            lines.push(`  ${positions[index].padEnd(width)}  ${finding.severity.padEnd(7)}  ${finding.message}  ${finding.ruleId}`);
+            lines.push(`  ${positions[index].padEnd(width)}  ${finding.severity.padEnd(7)}  ${finding.message}${finding.failsFrom === undefined ? "" : ` (It counts from ${finding.failsFrom}.)`}  ${finding.ruleId}`);
         });
         lines.push("");
     }

@@ -25,6 +25,7 @@ export {
 } from "./config-core.js";
 export { Dictionary, DICTIONARY_FORMAT, DictionaryError, parseDictionary, type DictionaryEntry, type DictionaryLookup } from "./dictionary-core.js";
 export { fileKind, ProseLinter, type CodeExtractor, type FileKind, type ProseLinterOptions } from "./engine.js";
+export { RULE_WARN_DAYS } from "./fails-from.js";
 export { formatJson, formatText, summarize, type RuleCount, type Summary } from "./format.js";
 export { buildLexicon, type Lexicon } from "./lexicon.js";
 export { getRule, RULES, type Rule } from "./rules/index.js";

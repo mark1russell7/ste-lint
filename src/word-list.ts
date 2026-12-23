@@ -30,6 +30,8 @@ export type WordListEntry = {
     readonly verbOnly : boolean;
     /** A special context: "reference" finds "see" only where it tells the reader to look at other text. */
     readonly context : "reference" | null;
+    /** The first day (`YYYY-MM-DD`, UTC) on which a finding of this entry counts. Refer to `Rule.failsFrom`. */
+    readonly failsFrom? : string;
 };
 
 type EntryInput = {
@@ -40,6 +42,7 @@ type EntryInput = {
     readonly verbOnly? : boolean;
     readonly context? : "reference";
     readonly id? : string;
+    readonly failsFrom? : string;
 };
 
 function entry(input : EntryInput) : WordListEntry {
@@ -51,6 +54,7 @@ function entry(input : EntryInput) : WordListEntry {
         severity : input.severity ?? "error",
         verbOnly : input.verbOnly ?? false,
         context : input.context ?? null,
+        ...(input.failsFrom === undefined ? {} : { failsFrom : input.failsFrom }),
     };
 }
 

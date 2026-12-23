@@ -18,6 +18,7 @@ function entry(input) {
         severity: input.severity ?? "error",
         verbOnly: input.verbOnly ?? false,
         context: input.context ?? null,
+        ...(input.failsFrom === undefined ? {} : { failsFrom: input.failsFrom }),
     };
 }
 /** The default word list. */

@@ -32,6 +32,7 @@ ProseLinter: dist/engine.d.ts#ProseLinter
 type ProseLinterOptions: dist/engine.d.ts#ProseLinterOptions
 RULES: dist/rules/index.d.ts#RULES
 RULE_IDS: dist/types.d.ts#RULE_IDS
+RULE_WARN_DAYS: dist/fails-from.d.ts#RULE_WARN_DAYS
 type ResolvedConfig: dist/config-core.d.ts#ResolvedConfig
 type Rule: dist/rules/rule.d.ts#Rule
 type RuleCount: dist/format.d.ts#RuleCount
@@ -88,6 +89,7 @@ ProseLinter: dist/engine.d.ts#ProseLinter
 type ProseLinterOptions: dist/engine.d.ts#ProseLinterOptions
 RULES: dist/rules/index.d.ts#RULES
 RULE_IDS: dist/types.d.ts#RULE_IDS
+RULE_WARN_DAYS: dist/fails-from.d.ts#RULE_WARN_DAYS
 type ResolvedConfig: dist/config-core.d.ts#ResolvedConfig
 type Rule: dist/rules/rule.d.ts#Rule
 type RuleCount: dist/format.d.ts#RuleCount
@@ -281,11 +283,15 @@ export declare class ProseLinter {
 ### dist/engine.d.ts#ProseLinterOptions
 export type ProseLinterOptions = {
     readonly extractCode?: CodeExtractor;
+    readonly today?: string;
     readonly onSyntaxError?: (path: string, message: string) => void;
 };
 
 ### dist/engine.d.ts#fileKind
 export declare function fileKind(path: string): FileKind | null;
+
+### dist/fails-from.d.ts#RULE_WARN_DAYS
+export declare const RULE_WARN_DAYS = 14;
 
 ### dist/format.d.ts#RuleCount
 export type RuleCount = {
@@ -330,7 +336,7 @@ export declare function buildLexicon(config: ResolvedConfig, dictionary?: Dictio
 
 ### dist/lint.d.ts#Linter
 export declare class Linter extends ProseLinter {
-    constructor(config: ResolvedConfig, lexicon?: Lexicon, options?: Pick<ProseLinterOptions, "onSyntaxError">);
+    constructor(config: ResolvedConfig, lexicon?: Lexicon, options?: Pick<ProseLinterOptions, "today" | "onSyntaxError">);
     lintFile(path: string, displayPath?: string): Finding[];
 }
 
@@ -350,6 +356,7 @@ export type Rule = {
     readonly ste: string;
     readonly defaultSeverity: Severity;
     readonly enabledByDefault?: boolean;
+    readonly failsFrom?: string;
     readonly scope: RuleScope;
     check(unit: ProseUnit, context: RuleContext): void;
 };
@@ -393,6 +400,7 @@ export type Finding = {
     readonly ruleId: RuleId;
     readonly severity: Severity;
     readonly message: string;
+    readonly failsFrom?: string;
 };
 
 ### dist/types.d.ts#RULE_IDS
@@ -422,4 +430,5 @@ export type WordListEntry = {
     readonly severity: Severity;
     readonly verbOnly: boolean;
     readonly context: "reference" | null;
+    readonly failsFrom?: string;
 };

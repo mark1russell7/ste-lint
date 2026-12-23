@@ -23,6 +23,8 @@ export type ProseLinterOptions = {
      * package (`extractCode`) loads a parser.
      */
     readonly extractCode?: CodeExtractor;
+    /** The day of the run (`YYYY-MM-DD`, UTC), for the rules with a day `failsFrom`. The default is the day of the clock. */
+    readonly today?: string;
     /**
      * The function that gets the path and the error of each TSX or JSX file
      * with a syntax error. The linter examines the doc comments of such a
@@ -39,6 +41,7 @@ export declare class ProseLinter {
     private readonly wordList;
     private readonly rules;
     private readonly extractCode;
+    private readonly today;
     private readonly onSyntaxError;
     readonly config: ResolvedConfig;
     constructor(config: ResolvedConfig, lexicon?: Lexicon, options?: ProseLinterOptions);

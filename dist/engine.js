@@ -3,6 +3,7 @@
  * runs the rules on each prose unit, and gives the findings with their lines
  * and columns. A browser can use this module.
  */
+import { settle, utcDay } from "./fails-from.js";
 import { buildLexicon } from "./lexicon.js";
 import { RULES } from "./rules/index.js";
 import { WordListMatcher } from "./rules/word-list-matcher.js";
@@ -31,6 +32,7 @@ export class ProseLinter {
     wordList;
     rules;
     extractCode;
+    today;
     onSyntaxError;
     config;
     constructor(config, lexicon, options = {}) {
@@ -38,6 +40,7 @@ export class ProseLinter {
         this.lexicon = lexicon ?? buildLexicon(config);
         this.wordList = new WordListMatcher(config.wordList);
         this.extractCode = options.extractCode ?? null;
+        this.today = options.today ?? utcDay(new Date());
         this.onSyntaxError = options.onSyntaxError;
         this.rules = RULES.flatMap((rule) => {
             const setting = config.rules[rule.id];
@@ -75,7 +78,7 @@ export class ProseLinter {
                     report: (report) => {
                         raw.push({
                             ruleId: rule.id,
-                            severity: override ?? report.severity ?? rule.defaultSeverity,
+                            ...settle({ override, severity: report.severity ?? rule.defaultSeverity, failsFrom: report.failsFrom ?? rule.failsFrom, today: this.today }),
                             start: report.start,
                             end: report.end,
                             message: report.message,
@@ -105,6 +108,7 @@ export class ProseLinter {
                 ruleId: finding.ruleId,
                 severity: finding.severity,
                 message: finding.message,
+                ...(finding.failsFrom === undefined ? {} : { failsFrom: finding.failsFrom }),
             };
         });
     }
