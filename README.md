@@ -46,6 +46,7 @@ The tool reads each `.changeset/*.md` file as its line in the changelog, so it f
 | `doc-subject` | off (error when on) | 4.2 | A doc comment summary that starts with a verb in the imperative, for example `Subscribe to an event.` A project turns it on in `rules`. |
 | `ing-verb` | warning | 3.5 | An `-ing` form that the text uses as a verb. |
 | `unknown-word` | warning | 1.1, 1.5, 1.12 | A word that is not in the local dictionary or the project glossary. This rule is active only with a dictionary. |
+| `code-font` | off (error when on) | 8.6 | Code that is not in code font: a call with `()`, a snake_case or camelCase name, a flag, a scoped package or a file name. The rule also finds a command of `pnpm`, `npm`, `git`, `gh` or `docker`. A project turns it on in `rules`. |
 
 ## Installation
 
