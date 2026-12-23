@@ -49,6 +49,11 @@ export const RULE_EXAMPLES: Readonly<Record<RuleId, Example>> = {
     rules: { "doc-subject": "error" },
   },
   "ing-verb": { bad: "Stop the tool by closing the tab.", good: "To stop the tool, close the tab." },
+  "code-font": {
+    bad: "Read package.json before you start pnpm install.",
+    good: "Read `package.json` before you start `pnpm install`.",
+    rules: { "code-font": "error" },
+  },
   "unknown-word": {
     bad: "Open the faucet before you start the pump.",
     good: "Open the valve before you start the pump.",

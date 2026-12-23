@@ -1,4 +1,5 @@
 import { aboutQuantity } from "./about-quantity.js";
+import { codeFont } from "./code-font.js";
 import { docSubject } from "./doc-subject.js";
 import { ingVerb } from "./ing-verb.js";
 import { latinAbbreviation } from "./latin-abbreviation.js";
@@ -29,6 +30,7 @@ export const RULES = [
     docSubject,
     ingVerb,
     unknownWord,
+    codeFont,
 ];
 /** The rule with the ID `id`. */
 export function getRule(id) {

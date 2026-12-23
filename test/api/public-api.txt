@@ -396,7 +396,7 @@ export type Finding = {
 };
 
 ### dist/types.d.ts#RULE_IDS
-export declare const RULE_IDS: readonly ["sentence-length", "paragraph-length", "modal-verb", "semicolon", "latin-abbreviation", "about-quantity", "word-list", "gendered-pronoun", "first-person", "passive-instruction", "noun-cluster", "missing-subject", "doc-subject", "ing-verb", "unknown-word"];
+export declare const RULE_IDS: readonly ["sentence-length", "paragraph-length", "modal-verb", "semicolon", "latin-abbreviation", "about-quantity", "word-list", "gendered-pronoun", "first-person", "passive-instruction", "noun-cluster", "missing-subject", "doc-subject", "ing-verb", "unknown-word", "code-font"];
 
 ### dist/types.d.ts#RuleId
 export type RuleId = (typeof RULE_IDS)[number];
