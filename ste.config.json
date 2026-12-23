@@ -2,6 +2,7 @@
   "$schema": "./ste.config.schema.json",
   "include": [
     "README.md",
+    ".changeset/*.md",
     "docs/*.md",
     "src/**/*.ts",
     "site/content/*.md",
@@ -13,12 +14,15 @@
     "**/*.d.ts",
     "**/*.test.ts"
   ],
+  "rules": { "code-font": "error" },
   "technicalNouns": [],
   "technicalVerbs": [],
   "properNouns": [
+    "@mark1russell7/ste-lint",
     "ASD",
     "ASD-STE100",
     "Anthropic",
+    "camelCase",
     "Claude",
     "CommonMark",
     "GitHub",
@@ -27,6 +31,7 @@
     "MDX",
     "pnpm",
     "Simplified Technical English",
+    "snake_case",
     "STEMG",
     "TSDoc",
     "TypeScript"

@@ -1,6 +1,6 @@
 // The playground: the editor with the marks of the findings, the list of the findings, the counts by rule and the settings.
 import { DEFAULT_LIMITS, DEFAULT_WORD_LIST, parseDictionary, type CodeExtractor, type Dictionary, type Limits, type RuleId } from "@mark1russell7/ste-lint/core";
-import { byId, copyText, h, Segmented } from "./chrome.ts";
+import { byId, copyText, h, Segmented } from "@mark1russell7/site-pages/chrome";
 import { configFile, DEFAULT_SETTINGS, loadCodeExtractor, makeLinter, wordsDictionary, type LoadRequest, type RuleSettings, type Settings } from "./lint.ts";
 import {
   applyFix,
@@ -43,6 +43,9 @@ const terms = (value: string): string[] =>
     .split(/[\n,]/)
     .map((t) => t.trim())
     .filter((t) => t.length > 0);
+
+/** A text area shows an empty last line after a final line break. The backdrop needs a character there to agree. */
+const lastLine = (text: string): string => (text.endsWith("\n") || text.length === 0 ? " " : "");
 
 export class Playground {
   private readonly editor = byId<HTMLTextAreaElement>("editor");
@@ -89,12 +92,8 @@ export class Playground {
       url.search = encodeShare(this.editor.value, this.mode);
       url.hash = "playground";
       history.replaceState(null, "", url);
-      void copyText(share, url.href, "Link copied");
+      void copyText(share, url.href, { copied: "Link copied" });
     });
-    new ResizeObserver(() => this.fit()).observe(this.editor);
-    // The web font loads after the first fit and changes the line breaks, so the text area fits its text again.
-    void document.fonts.ready.then(() => this.fit());
-    document.fonts.addEventListener("loadingdone", () => this.fit());
   }
 
   /** This function puts a text in the editor and examines it at once. */
@@ -131,7 +130,6 @@ export class Playground {
       this.findings = shiftFindings(this.linted, this.editor.value, this.findings);
       this.linted = this.editor.value;
       this.sample.value = SAMPLES.find((s) => s.text === this.editor.value && s.mode === this.mode)?.id ?? "";
-      this.fit();
       this.paint();
       window.clearTimeout(this.timer);
       this.timer = window.setTimeout(() => this.run(), DEBOUNCE_MS);
@@ -202,7 +200,7 @@ export class Playground {
     this.backdrop.classList.toggle("code", mode === "doc");
     if (mode === "doc" && this.extractCode === null) {
       this.status.textContent = "Loading the TypeScript parser for the doc comments…";
-      this.backdrop.replaceChildren(document.createTextNode(this.editor.value));
+      this.backdrop.replaceChildren(document.createTextNode(this.editor.value + lastLine(this.editor.value)));
       const extractCode = await loadCodeExtractor();
       if (extractCode === null) {
         // The list does not keep the findings of the earlier text. A later selection of the doc comments tries the import again.
@@ -216,7 +214,6 @@ export class Playground {
       this.extractCode = extractCode;
       this.events.onCodeExtractor(extractCode);
     }
-    this.fit();
     this.run();
   }
 
@@ -244,13 +241,10 @@ export class Playground {
 
   // ---- Render ----
 
-  /** The text area grows with its text, so the page scrolls and the marks of the backdrop stay under the words. */
-  private fit(): void {
-    this.editor.style.height = "auto";
-    this.editor.style.height = `${this.editor.scrollHeight}px`;
-  }
-
-  /** This function writes the marks of the findings in the backdrop, under the text of the text area. */
+  /**
+   * This function writes the marks of the findings in the backdrop, under the text of the text area. The backdrop also gives
+   * the text area its height (`style.css`), so it always has the full text of the editor.
+   */
   private paint(): void {
     const text = this.editor.value;
     const shown = this.visible();
@@ -271,9 +265,7 @@ export class Playground {
       if (this.active !== null && part.ids.includes(this.active)) classes.push("active");
       nodes.push(h("mark", { class: classes.join(" ") }, chunk));
     }
-    // A text area shows an empty last line after a final line break. The backdrop needs a character there to agree.
-    if (text.endsWith("\n") || text.length === 0) nodes.push(document.createTextNode(" "));
-    this.backdrop.replaceChildren(...nodes);
+    this.backdrop.replaceChildren(...nodes, lastLine(text));
   }
 
   private visible(): ViewFinding[] {
@@ -386,7 +378,6 @@ export class Playground {
         const next = applyFix(this.editor.value, f, fix);
         this.editor.value = next.text;
         this.active = null;
-        this.fit();
         this.run();
         this.editor.focus({ preventScroll: true });
         this.editor.setSelectionRange(next.caret, next.caret);

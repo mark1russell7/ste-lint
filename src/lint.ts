@@ -14,7 +14,7 @@ export { fileKind, type FileKind } from "./engine.js";
 
 /** A linter for one configuration. It makes the lexicon and the word list matcher one time. */
 export class Linter extends ProseLinter {
-    constructor(config : ResolvedConfig, lexicon? : Lexicon, options : Pick<ProseLinterOptions, "today"> = {}) {
+    constructor(config : ResolvedConfig, lexicon? : Lexicon, options : Pick<ProseLinterOptions, "today" | "onSyntaxError"> = {}) {
         super(config, lexicon, { ...options, extractCode });
     }
 

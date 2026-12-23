@@ -20,11 +20,17 @@ export type ProseLinterOptions = {
     /**
      * The extractor for TypeScript and JavaScript files. Without it, the
      * linter gives no findings for these files. The extractor of this
-     * package (`extractCode`) needs the `typescript` package.
+     * package (`extractCode`) loads a parser.
      */
     readonly extractCode?: CodeExtractor;
     /** The day of the run (`YYYY-MM-DD`, UTC), for the rules with a day `failsFrom`. The default is the day of the clock. */
     readonly today?: string;
+    /**
+     * The function that gets the path and the error of each TSX or JSX file
+     * with a syntax error. The linter examines the doc comments of such a
+     * file, but not its JSX text.
+     */
+    readonly onSyntaxError?: (path: string, message: string) => void;
 };
 /**
  * A linter for one configuration, for text in memory. It makes the lexicon
@@ -36,6 +42,7 @@ export declare class ProseLinter {
     private readonly rules;
     private readonly extractCode;
     private readonly today;
+    private readonly onSyntaxError;
     readonly config: ResolvedConfig;
     constructor(config: ResolvedConfig, lexicon?: Lexicon, options?: ProseLinterOptions);
     /** The prose units of a file. */

@@ -1,11 +1,11 @@
 {
   "$schema": "https://json.schemastore.org/package",
   "name": "@mark1russell7/ste-lint",
-  "version": "0.12.0",
+  "version": "0.12.3",
   "description": "A linter for the writing rules of ASD-STE100 Simplified Technical English in Markdown, MDX and TypeScript doc comments",
   "license": "MIT",
   "type": "module",
-  "packageManager": "pnpm@12.25.1",
+  "packageManager": "pnpm@12.29.0",
   "engines": {
     "node": ">=22"
   },
@@ -54,17 +54,21 @@
     "check:api": "api-report check"
   },
   "dependencies": {
+    "@babel/parser": "^7.29.15",
     "@mark1russell7/files": "^0.0.13",
-    "typescript": "^6.0.3"
+    "js-tokens": "^10.0.1"
   },
   "devDependencies": {
+    "@babel/types": "^7.29.15",
     "@changesets/cli": "^3.1.0",
     "@mark1russell7/api-report": "^0.5.0",
     "@mark1russell7/conventions": "^0.70.0",
     "@mark1russell7/cue": "^2.1.1",
     "@types/node": "^26.6.4",
     "@vitest/coverage-v8": "^5.0.3",
+    "fast-check": "^4.11.1",
     "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
     "vitest": "^5.0.3"
   },
   "conventions": {

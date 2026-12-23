@@ -1,46 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { collectComments, docCommentLines, extractTsdoc, splitSections } from "./tsdoc.js";
-
-describe("collectComments", () => {
-    it("finds line, block and doc comments, but not comment syntax in strings, templates or regular expressions", () => {
-        const source = [
-            "#!/usr/bin/env node",
-            "// line",
-            "/* block */",
-            "/** doc */",
-            "const a = \"/** not a comment */\";",
-            "const b = `/** ${a} */`;",
-            "const c = /\\/\\*\\* x \\*\\//;",
-            "/**/ const d = 1;",
-            "function f(/** inline doc */ x : number) { return x; }",
-            "/** at the end */",
-        ].join("\n");
-        const comments = collectComments(source, "a.ts").map((comment) => [comment.kind, source.slice(comment.pos, comment.end)]);
-        expect(comments).toEqual([
-            ["line", "// line"],
-            ["block", "/* block */"],
-            ["doc", "/** doc */"],
-            ["block", "/**/"],
-            ["doc", "/** inline doc */"],
-            ["doc", "/** at the end */"],
-        ]);
-    });
-
-    it("parses TSX, and does not read JSX text as a comment", () => {
-        const source = "/** Doc. */\nexport const A = () => <div>/** text */</div>;\n";
-        expect(collectComments(source, "a.tsx").map((comment) => source.slice(comment.pos, comment.end))).toEqual(["/** Doc. */"]);
-    });
-
-    it("parses JavaScript files", () => {
-        expect(collectComments("/** Doc. */\nexport const a = 1;", "a.mjs")).toHaveLength(1);
-        expect(collectComments("/** Doc. */\nconst A = <b/>;", "a.jsx")).toHaveLength(1);
-    });
-});
+import { docCommentLines, extractTsdoc, splitSections } from "./tsdoc.js";
+import { parseCode } from "./parse.js";
 
 describe("docCommentLines", () => {
     it("removes the comment syntax and keeps the file offsets", () => {
         const source = "/**\n * First line.\n *   indented\n no star\n */";
-        const comment = collectComments(source, "a.ts")[0]!;
+        const comment = parseCode(source, "a.ts").comments[0]!;
         const lines = docCommentLines(source, comment);
         expect(lines.map((line) => line.text)).toEqual(["", "First line.", "  indented", "no star", ""]);
         expect(source.slice(lines[1]!.offset, lines[1]!.offset + 5)).toBe("First");
@@ -48,7 +13,7 @@ describe("docCommentLines", () => {
 
     it("handles a comment on one line", () => {
         const source = "/** Short. */";
-        const lines = docCommentLines(source, collectComments(source, "a.ts")[0]!);
+        const lines = docCommentLines(source, parseCode(source, "a.ts").comments[0]!);
         expect(lines.map((line) => line.text)).toEqual([" Short. "]);
     });
 });

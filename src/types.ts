@@ -19,6 +19,7 @@ export const RULE_IDS = [
     "doc-subject",
     "ing-verb",
     "unknown-word",
+    "code-font",
 ] as const;
 
 export type RuleId = (typeof RULE_IDS)[number];

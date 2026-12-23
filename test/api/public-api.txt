@@ -284,6 +284,7 @@ export declare class ProseLinter {
 export type ProseLinterOptions = {
     readonly extractCode?: CodeExtractor;
     readonly today?: string;
+    readonly onSyntaxError?: (path: string, message: string) => void;
 };
 
 ### dist/engine.d.ts#fileKind
@@ -335,7 +336,7 @@ export declare function buildLexicon(config: ResolvedConfig, dictionary?: Dictio
 
 ### dist/lint.d.ts#Linter
 export declare class Linter extends ProseLinter {
-    constructor(config: ResolvedConfig, lexicon?: Lexicon, options?: Pick<ProseLinterOptions, "today">);
+    constructor(config: ResolvedConfig, lexicon?: Lexicon, options?: Pick<ProseLinterOptions, "today" | "onSyntaxError">);
     lintFile(path: string, displayPath?: string): Finding[];
 }
 
@@ -403,7 +404,7 @@ export type Finding = {
 };
 
 ### dist/types.d.ts#RULE_IDS
-export declare const RULE_IDS: readonly ["sentence-length", "paragraph-length", "modal-verb", "semicolon", "latin-abbreviation", "about-quantity", "word-list", "gendered-pronoun", "first-person", "passive-instruction", "noun-cluster", "missing-subject", "doc-subject", "ing-verb", "unknown-word"];
+export declare const RULE_IDS: readonly ["sentence-length", "paragraph-length", "modal-verb", "semicolon", "latin-abbreviation", "about-quantity", "word-list", "gendered-pronoun", "first-person", "passive-instruction", "noun-cluster", "missing-subject", "doc-subject", "ing-verb", "unknown-word", "code-font"];
 
 ### dist/types.d.ts#RuleId
 export type RuleId = (typeof RULE_IDS)[number];

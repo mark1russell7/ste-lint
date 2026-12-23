@@ -12,12 +12,20 @@ Try the linter in your browser at [mark1russell7.github.io/ste-lint](https://mar
 The tool reads these file types:
 
 - **Markdown and MDX files.** The tool examines paragraphs, list items, block quotes, headings and table cells. It ignores front matter, fenced code, indented code, HTML blocks, JSX tags, MDX `import` and `export` lines, MDX expressions and link destinations.
-- **TypeScript and JavaScript files.** The tool examines the doc comments (`/** ... */`). The TypeScript compiler parses each file, so comment syntax in a string or in a regular expression is not a comment. The tool ignores the names after `@param` and `@typeParam`, and it ignores `@example` sections. It examines the text of the other tags.
+- **TypeScript and JavaScript files.** The tool examines the doc comments (`/** ... */`). A parser reads each file, so comment syntax in a string or in a regular expression is not a comment. The tool ignores the names after `@param` and `@typeParam`, and it ignores `@example` sections. It examines the text of the other tags.
 - **TSX and JSX files.** The tool also examines the text that the JSX shows. This text is the text of the elements, and the string values of some attributes, for example `title`, `aria-label` and `alt`. Inline elements, for example `strong` and `a`, stay in the text of their parent. A `code` element and a `{...}` expression each count as one word. The text of headings (`h1` to `h6`), of some short elements (for example `button` and `td`) and of the attributes is a fragment.
+
+When a TSX or JSX file has a syntax error, the tool examines only its doc comments, and it writes a message.
 
 Each code span, `{@link ...}` tag, URL and quoted text counts as one word (STE Rule 8.6). The word rules do not examine the text in them. Thus, put code, file names, commands and quoted words in code font.
 
 Headings and table cells are fragments. They get only the word rules, not the sentence rules or the paragraph rule.
+
+### Changesets
+
+In a changelog, [Changesets](https://github.com/changesets/changesets) puts a commit hash before the text of each changeset. An example is `- 0123abc: The tool is faster.` The hash is one more word of the first sentence. Thus, a changeset with a first sentence of 25 words gives a changelog with a sentence of 26 words.
+
+The tool reads each `.changeset/*.md` file as its line in the changelog, so it finds this problem before the release. To examine the changesets of a project, add `.changeset/*.md` to the `include` patterns. The tool uses the default format of Changesets (`@changesets/cli/changelog`). Other formats can add more words.
 
 ## Rules
 
@@ -38,6 +46,7 @@ Headings and table cells are fragments. They get only the word rules, not the se
 | `doc-subject` | off (error when on) | 4.2 | A doc comment summary that starts with a verb in the imperative, for example `Subscribe to an event.` A project turns it on in `rules`. |
 | `ing-verb` | warning | 3.5 | An `-ing` form that the text uses as a verb. |
 | `unknown-word` | warning | 1.1, 1.5, 1.12 | A word that is not in the local dictionary or the project glossary. This rule is active only with a dictionary. |
+| `code-font` | off (error when on) | 8.6 | Code that is not in code font: a call with `()`, a snake_case or camelCase name, a flag, a scoped package or a file name. The rule also finds a command of `pnpm`, `npm`, `git`, `gh` or `docker`. A project turns it on in `rules`. |
 
 A new rule, or a new entry of the default word list, has a day `failsFrom`, at least 14 days after its release. Until that day, its findings are warnings that `--max-warnings` does not count. Thus an update of the package does not fail a repository at once. A severity in `ste.config.json` applies at once.
 
@@ -91,8 +100,8 @@ The package has three entries:
 | Entry | Contents |
 | --- | --- |
 | `@mark1russell7/ste-lint` | All of the API: the `Linter` class, `runCli`, `resolveConfig`, `loadDictionary` and the items of the two entries below. |
-| `@mark1russell7/ste-lint/core` | The rules with no file system and no TypeScript compiler, for a browser: `ProseLinter`, `baseConfig`, `parseDictionary`, `buildLexicon`, `RULES` and the word list. |
-| `@mark1russell7/ste-lint/code` | `extractCode`, which finds the doc comments and the JSX text of TypeScript code. Give it to `ProseLinter` as the option `extractCode`. It loads the TypeScript compiler. |
+| `@mark1russell7/ste-lint/core` | The rules with no file system and no parser of code, for a browser: `ProseLinter`, `baseConfig`, `parseDictionary`, `buildLexicon`, `RULES` and the word list. |
+| `@mark1russell7/ste-lint/code` | `extractCode`, which finds the doc comments and the JSX text of TypeScript code. Give it to `ProseLinter` as the option `extractCode`. It loads the parser `@babel/parser`, and not the TypeScript compiler. |
 
 ```ts
 import { baseConfig, ProseLinter } from "@mark1russell7/ste-lint/core";

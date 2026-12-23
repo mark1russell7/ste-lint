@@ -14,6 +14,7 @@ export const RULE_IDS = [
     "doc-subject",
     "ing-verb",
     "unknown-word",
+    "code-font",
 ];
 export function isRuleId(value) {
     return RULE_IDS.includes(value);

@@ -9,7 +9,7 @@ import type { Finding } from "./types.js";
 export { fileKind, type FileKind } from "./engine.js";
 /** A linter for one configuration. It makes the lexicon and the word list matcher one time. */
 export declare class Linter extends ProseLinter {
-    constructor(config: ResolvedConfig, lexicon?: Lexicon, options?: Pick<ProseLinterOptions, "today">);
+    constructor(config: ResolvedConfig, lexicon?: Lexicon, options?: Pick<ProseLinterOptions, "today" | "onSyntaxError">);
     /** The findings in a file on disk. `displayPath` is the file name in the findings. */
     lintFile(path: string, displayPath?: string): Finding[];
 }

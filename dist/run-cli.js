@@ -152,7 +152,11 @@ export function runCli(argv, io) {
         io.stderr(explicit ? "ste-lint: no files match the patterns.\n" : "ste-lint: no files to examine.\n");
         return explicit ? 2 : 0;
     }
-    const linter = new Linter(config, buildLexicon(config, dictionary));
+    const linter = new Linter(config, buildLexicon(config, dictionary), {
+        onSyntaxError: (path, message) => {
+            io.stderr(`ste-lint: ${path} has a syntax error: ${message}. The tool examined its doc comments, but not its JSX text.\n`);
+        },
+    });
     const findings = [];
     let failed = false;
     for (const file of files) {
