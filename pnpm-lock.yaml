@@ -189,8 +189,8 @@ importers:
         specifier: ^7.29.15
         version: 7.29.21
       '@mark1russell7/files':
-        specifier: ^0.0.13
-        version: 0.0.13
+        specifier: ^0.0.14
+        version: 0.0.14
       js-tokens:
         specifier: ^10.0.1
         version: 10.0.3
@@ -551,6 +551,10 @@ packages:
 
   '@mark1russell7/files@0.0.13':
     resolution: {integrity: sha512-i43ZLUa2jfIqz3FHm89S226usUWvgQ2dw7Vf58oGifLDNOWdOZAJ7H6ULKeYPpZItKJQkLn97RKxfC53QTZw9w==}
+    engines: {node: '>=22'}
+
+  '@mark1russell7/files@0.0.14':
+    resolution: {integrity: sha512-CZ+hdhK4xfeOgVvzt3e/THNBblSlzMNWMLOYn+tGPa8zycTZ1mZenVP7HMbFwaJDOnd4/x3toFjyHAzxbIn//Q==}
     engines: {node: '>=22'}
 
   '@mark1russell7/optional@1.9.0':
@@ -1471,6 +1475,8 @@ snapshots:
       '@mark1russell7/text': 0.0.48
 
   '@mark1russell7/files@0.0.13': {}
+
+  '@mark1russell7/files@0.0.14': {}
 
   '@mark1russell7/optional@1.9.0': {}
 
