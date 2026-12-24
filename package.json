@@ -54,12 +54,12 @@
     "check:api": "api-report check"
   },
   "dependencies": {
-    "@babel/parser": "^7.29.15",
+    "@babel/parser": "^8.0.0",
     "@mark1russell7/files": "^0.0.13",
     "js-tokens": "^10.0.1"
   },
   "devDependencies": {
-    "@babel/types": "^7.29.15",
+    "@babel/types": "^8.0.0",
     "@changesets/cli": "^3.1.0",
     "@mark1russell7/api-report": "^0.5.0",
     "@mark1russell7/conventions": "^0.70.0",
