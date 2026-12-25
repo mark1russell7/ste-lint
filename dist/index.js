@@ -15,5 +15,6 @@ export { extractCode } from "./source/code.js";
 export { getRule, RULES } from "./rules/index.js";
 export { parseArgs, runCli, USAGE } from "./run-cli.js";
 export { isRuleId, RULE_IDS } from "./types.js";
+export { textVoice } from "./voice.js";
 export { DEFAULT_WORD_LIST } from "./word-list.js";
 //# sourceMappingURL=index.js.map

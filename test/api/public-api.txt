@@ -41,6 +41,7 @@ type RuleSetting: dist/types.d.ts#RuleSetting
 type Severity: dist/types.d.ts#Severity
 type SteConfigFile: dist/config-core.d.ts#SteConfigFile
 type Summary: dist/format.d.ts#Summary
+type TextVoice: dist/voice.d.ts#TextVoice
 USAGE: dist/run-cli.d.ts#USAGE
 type WordListEntry: dist/word-list.d.ts#WordListEntry
 type WordListEntryConfig: dist/config-core.d.ts#WordListEntryConfig
@@ -62,6 +63,7 @@ parseDictionary: dist/dictionary-core.d.ts#parseDictionary
 resolveConfig: dist/config.d.ts#resolveConfig
 runCli: dist/run-cli.d.ts#runCli
 summarize: dist/format.d.ts#summarize
+textVoice: dist/voice.d.ts#textVoice
 validateConfig: dist/config-core.d.ts#validateConfig
 
 ## ./core (dist/core.d.ts): names
@@ -98,6 +100,7 @@ type RuleSetting: dist/types.d.ts#RuleSetting
 type Severity: dist/types.d.ts#Severity
 type SteConfigFile: dist/config-core.d.ts#SteConfigFile
 type Summary: dist/format.d.ts#Summary
+type TextVoice: dist/voice.d.ts#TextVoice
 type WordListEntry: dist/word-list.d.ts#WordListEntry
 type WordListEntryConfig: dist/config-core.d.ts#WordListEntryConfig
 baseConfig: dist/config-core.d.ts#baseConfig
@@ -110,6 +113,7 @@ isRuleId: dist/types.d.ts#isRuleId
 mergeWordList: dist/config-core.d.ts#mergeWordList
 parseDictionary: dist/dictionary-core.d.ts#parseDictionary
 summarize: dist/format.d.ts#summarize
+textVoice: dist/voice.d.ts#textVoice
 validateConfig: dist/config-core.d.ts#validateConfig
 
 ## ./code (dist/source/code.d.ts): names
@@ -417,6 +421,16 @@ export type Severity = "error" | "warning";
 
 ### dist/types.d.ts#isRuleId
 export declare function isRuleId(value: string): value is RuleId;
+
+### dist/voice.d.ts#TextVoice
+export type TextVoice = {
+    readonly sentences: number;
+    readonly passive: readonly string[];
+    readonly toBe: readonly string[];
+};
+
+### dist/voice.d.ts#textVoice
+export declare function textVoice(text: string, linter?: ProseLinter): TextVoice;
 
 ### dist/word-list.d.ts#DEFAULT_WORD_LIST
 export declare const DEFAULT_WORD_LIST: readonly WordListEntry[];
