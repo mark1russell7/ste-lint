@@ -1,5 +1,11 @@
 # @mark1russell7/ste-lint
 
+## 0.12.5
+
+### Patch Changes
+
+- 8557cda: New function `textVoice` on the entries `.` and `./core`. It gives the count of the sentences of a Markdown text, each sentence in the passive voice and each sentence with a form of "to be". It leaves out code, block quotes and short labels.
+
 ## 0.12.4
 
 ### Patch Changes
