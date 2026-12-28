@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { baseConfig, ProseLinter, textVoice } from "./core.js";
 import * as whole from "./index.js";
@@ -49,7 +49,7 @@ describe("textVoice", () => {
         expect(whole.textVoice).toBe(textVoice);
     });
 
-    it.each([1, 2, 3])("holds the counts for each mix of sentences (seed %i)", (seed) => {
+    it.each([1, 2, 3])("holds the counts for each mix of sentences (seed %i)", async (seed) => {
         // Each sentence has its known voice, so the test knows the lists of each mix.
         const known = [
             { text : DELETED, passive : true, toBe : true },
@@ -59,7 +59,7 @@ describe("textVoice", () => {
             { text : "Ann sends the form.", passive : false, toBe : false },
         ];
         const part = fc.tuple(fc.constantFrom(...known), fc.constantFrom(" ", "\n", "\n\n", "\n\n- "));
-        fc.assert(fc.property(fc.array(part), (parts) => {
+        await fc.assert(fc.property(fc.array(part), (parts) => {
             const all = parts.map(([one]) => one);
             expect(textVoice(parts.map(([one, gap]) => `${one.text}${gap}`).join(""))).toEqual({
                 sentences : all.length,
