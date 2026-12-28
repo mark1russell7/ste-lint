@@ -13,5 +13,6 @@ export { formatJson, formatText, summarize } from "./format.js";
 export { buildLexicon } from "./lexicon.js";
 export { getRule, RULES } from "./rules/index.js";
 export { isRuleId, RULE_IDS } from "./types.js";
+export { textVoice } from "./voice.js";
 export { DEFAULT_WORD_LIST } from "./word-list.js";
 //# sourceMappingURL=core.js.map
