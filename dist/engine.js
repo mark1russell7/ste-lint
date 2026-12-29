@@ -51,9 +51,12 @@ export class ProseLinter {
             return [{ rule, override: setting ?? null }];
         });
     }
-    /** The prose units of a file. */
+    /** The prose units of a file. A syntax error that hides a part of the text goes to `onSyntaxError`. */
     units(text, path) {
-        return this.extract(text, path).blocks.flatMap((block) => buildUnit(block, this.lexicon) ?? []);
+        const extraction = this.extract(text, path);
+        if (extraction.syntaxError !== undefined)
+            this.onSyntaxError?.(path, extraction.syntaxError);
+        return extraction.blocks.flatMap((block) => buildUnit(block, this.lexicon) ?? []);
     }
     /** The findings in `text`. `path` gives the kind of file, and it is the file name in the findings. */
     lintText(text, path) {

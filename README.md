@@ -89,6 +89,7 @@ The options:
 | `--format json` | The findings and the summary as JSON. |
 | `--max-warnings <n>` | Exit with code 1 when there are more than `n` warnings. |
 | `--config <path>` | Use this configuration file. |
+| `--voice` | Show the voice of the files, and not the findings of the rules. Refer to [The voice of a text](#the-voice-of-a-text). |
 | `--help` | Show the help. |
 
 The exit code is 0 when there are no errors, and not more warnings than the maximum. The exit code is 1 when there are errors or too many warnings. The exit code is 2 for an incorrect command line or configuration, or when no file matches the patterns. It is also 2 when the tool cannot read a file or a directory.
@@ -100,7 +101,7 @@ The package has three entries:
 | Entry | Contents |
 | --- | --- |
 | `@mark1russell7/ste-lint` | All of the API: the `Linter` class, `runCli`, `resolveConfig`, `loadDictionary` and the items of the two entries below. |
-| `@mark1russell7/ste-lint/core` | The rules with no file system and no parser of code, for a browser: `ProseLinter`, `baseConfig`, `parseDictionary`, `buildLexicon`, `RULES`, the word list and `textVoice`. |
+| `@mark1russell7/ste-lint/core` | The rules with no file system and no parser of code, for a browser: `ProseLinter`, `baseConfig`, `parseDictionary`, `buildLexicon`, `RULES`, the word list, `findVoice` and `textVoice`. |
 | `@mark1russell7/ste-lint/code` | `extractCode`, which finds the doc comments and the JSX text of TypeScript code. Give it to `ProseLinter` as the option `extractCode`. It loads the parser `@babel/parser`, and not the TypeScript compiler. |
 
 ```ts
@@ -111,14 +112,46 @@ const linter = new ProseLinter(baseConfig({ technicalNouns: ["memory usage"] }),
 const findings = linter.lintText("/** Gives the count. */\nexport const count = 1;\n", "count.ts");
 ```
 
-The function `textVoice` gives the voice of a Markdown text. It counts the sentences, and it lists each passive sentence and each sentence with a form of "to be". The rule `passive-instruction` examines only instructions, and this function examines each sentence. It leaves out code, block quotes and short labels.
+## The voice of a text
+
+The option `--voice` shows how much of a text is in the passive voice. The rule `passive-instruction` examines only instructions, and this option examines each sentence. It leaves out code, block quotes and short labels.
+
+```sh
+pnpm lint:ste --voice README.md
+```
+
+```text
+README.md
+  3:1  passive, to be  "was deleted"  The old file was deleted.
+  7:3  to be           "isn't"  The door isn't open.
+
+4 sentences in 1 file: 1 (25%) in the passive voice, 2 (50%) with a form of "to be".
+```
+
+With `--format json`, the output has the two lists of each file. The option gives no error and no warning, so `--max-warnings` does not operate with it.
+
+The function `findVoice` gives the same lists for a text in memory. Each sentence has its place and its words. The function `textVoice` gives the sentences only.
 
 ```ts
-import { textVoice } from "@mark1russell7/ste-lint/core";
+import { findVoice, textVoice } from "@mark1russell7/ste-lint/core";
+
+findVoice("The file was deleted. The script writes a new one.");
+// { sentences: 2,
+//   passive: [{ text: "The file was deleted.", line: 1, column: 1, endLine: 1, endColumn: 22, words: ["was deleted"] }],
+//   toBe: [{ text: "The file was deleted.", line: 1, column: 1, endLine: 1, endColumn: 22, words: ["was"] }] }
 
 textVoice("The file was deleted. The script writes a new one.");
 // { sentences: 2, passive: ["The file was deleted."], toBe: ["The file was deleted."] }
 ```
+
+For a TypeScript file, give the option `path`, and a `linter` with `extractCode`.
+
+The search for a passive is a heuristic. The file `test/voice-marks.json` has sentences with the voice that their grammar gives. Many of them are difficult, so the share for usual text is different. The two lists are right for 65 of 86 sentences (76%). The parts are:
+
+| List | Right | Wrong |
+| --- | --- | --- |
+| Passive voice | 35 of the 49 passive sentences, and 31 of the 37 other sentences | It misses questions, conditions, some adverbs and rare participles. It also finds some adjectives, for example "tired". |
+| A form of "to be" | 84 of 86 sentences | It reads "it's got" and "she's finished" as "is". |
 
 ## Configuration
 

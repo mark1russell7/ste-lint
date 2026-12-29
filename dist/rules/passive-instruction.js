@@ -1,4 +1,4 @@
-import { findPassives } from "../text/grammar.js";
+import { findPassives, showsAction } from "../text/grammar.js";
 import { surface, tokenRange } from "./rule.js";
 /**
  * The rule examines these constructions:
@@ -22,7 +22,7 @@ export const passiveInstruction = {
         for (const sentence of unit.sentences) {
             const procedural = sentence.instruction || unit.list?.ordered === true;
             for (const passive of findPassives(sentence.tokens)) {
-                if (!passive.obligation && !(procedural && !passive.inCondition))
+                if (!showsAction(passive) || !(passive.obligation || procedural))
                     continue;
                 const from = passive.start;
                 const to = passive.participle + 1;

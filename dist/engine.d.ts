@@ -45,7 +45,7 @@ export declare class ProseLinter {
     private readonly onSyntaxError;
     readonly config: ResolvedConfig;
     constructor(config: ResolvedConfig, lexicon?: Lexicon, options?: ProseLinterOptions);
-    /** The prose units of a file. */
+    /** The prose units of a file. A syntax error that hides a part of the text goes to `onSyntaxError`. */
     units(text: string, path: string): ProseUnit[];
     /** The findings in `text`. `path` gives the kind of file, and it is the file name in the findings. */
     lintText(text: string, path: string): Finding[];

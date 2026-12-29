@@ -276,6 +276,10 @@ export function findPassives(tokens) {
     }
     return passives;
 }
+/** True when a passive tells about an action. In a condition ("if the file is deleted") it shows a state, but an obligation ("must be set") stays an action. */
+export function showsAction(passive) {
+    return passive.obligation || !passive.inCondition;
+}
 function hasConditionBefore(tokens, index) {
     for (let i = index - 1; i >= 0; i--) {
         const token = tokens[i];

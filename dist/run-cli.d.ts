@@ -13,6 +13,8 @@ export type CliOptions = {
     readonly format: "text" | "json";
     readonly maxWarnings: number | null;
     readonly configPath: string | null;
+    /** True for the voice of the files, and not for the findings of the rules. */
+    readonly voice: boolean;
     readonly help: boolean;
 };
 /** An incorrect command line. */
