@@ -35,4 +35,8 @@ describe("passive-instruction", () => {
     it("does not report \"be\" with an adjective", () => {
         expect(found("Be careful. Make sure that the value is positive.")).toEqual([]);
     });
+
+    it("knows the contracted forms \"ain't\" and \"where's\"", () => {
+        expect(found("1. The cache ain't cleared by the script.\n2. Where's written the key?")).toEqual(["ain't cleared", "Where's written"]);
+    });
 });

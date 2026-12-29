@@ -32,6 +32,8 @@ describe("missing-subject", () => {
     });
 
     it("does not report a sentence with a subject, a question or a plural noun subject", () => {
+        expect(found("/** Where's the key? The value is there. */")).toEqual([]);
+        expect(found("/** Values ain't clamped. */")).toEqual([]);
         expect(found("/** This function returns the value. */")).toEqual([]);
         expect(found("/** Is it visible? */")).toEqual([]);
         expect(found("/** Samples at or above this value wait for evidence. */")).toEqual([]);

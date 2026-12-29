@@ -37,8 +37,10 @@ describe("parseArgs", () => {
             format : "json",
             maxWarnings : 3,
             configPath : "c.json",
+            voice : false,
             help : false,
         });
+        expect(parseArgs(["--voice", "a.md"])).toMatchObject({ voice : true, patterns : ["a.md"] });
         expect(parseArgs(["-h"]).help).toBe(true);
         expect(parseArgs(["--format=text", "-"]).patterns).toEqual(["-"]);
     });
@@ -49,6 +51,8 @@ describe("parseArgs", () => {
         expect(() => parseArgs(["--max-warnings", "many"])).toThrow("integer");
         expect(() => parseArgs(["--config"])).toThrow("needs a value");
         expect(() => parseArgs(["--nope"])).toThrow("not a known option");
+        expect(() => parseArgs(["--voice=yes"])).toThrow("takes no value");
+        expect(() => parseArgs(["--voice", "--max-warnings", "3"])).toThrow("cannot operate with --max-warnings");
     });
 });
 
@@ -210,5 +214,68 @@ describe("runCli", () => {
     it("does not catch errors that are not configuration errors", () => {
         const env = new Proxy({}, { get : () => { throw new TypeError("unexpected"); } });
         expect(() => runCli([], { cwd : root, env, stdout : () => {}, stderr : () => {} })).toThrow("unexpected");
+    });
+});
+
+describe("--voice", () => {
+    beforeEach(() => {
+        writeFileSync(join(root, "README.md"), "# The plan\n\nThe old file was deleted. The script\nwrites a new one.\n\n- Two branches got merged.\n- The door isn't open.\n");
+        writeFileSync(join(root, "src", "a.ts"), "/** The old file was\n * deleted. */\nexport const a = 1;\n");
+    });
+
+    it("prints each place with its words, then the counts and the shares, and it gives no error", () => {
+        const { code, stdout, stderr } = run(["--voice"]);
+        expect({ code, stderr }).toEqual({ code : 0, stderr : "" });
+        expect(stdout).toBe([
+            "README.md",
+            "  3:1  passive, to be  \"was deleted\"  The old file was deleted.",
+            "  6:3  passive         \"got merged\"  Two branches got merged.",
+            "  7:3  to be           \"isn't\"  The door isn't open.",
+            "",
+            "src/a.ts",
+            "  1:5  passive, to be  \"was deleted\"  The old file was deleted.",
+            "",
+            "5 sentences in 2 files: 3 (60%) in the passive voice, 3 (60%) with a form of \"to be\".",
+            "",
+        ].join("\n"));
+    });
+
+    it("prints JSON with the two lists of each file", () => {
+        const { code, stdout } = run(["--voice", "--format", "json", "src/*.ts"]);
+        const place = { text : "The old file was deleted.", line : 1, column : 5, endLine : 2, endColumn : 12 };
+        expect(code).toBe(0);
+        expect(JSON.parse(stdout)).toEqual({
+            tool : "ste-lint",
+            summary : { files : 1, sentences : 1, passive : 1, toBe : 1 },
+            voices : [{ file : "src/a.ts", sentences : 1, passive : [{ ...place, words : ["was deleted"] }], toBe : [{ ...place, words : ["was"] }] }],
+        });
+    });
+
+    it("gives the shares 0 for a file with no sentence", () => {
+        writeFileSync(join(root, "empty.md"), "");
+        expect(run(["--voice", "empty.md"]).stdout).toBe("0 sentences in 1 file: 0 (0%) in the passive voice, 0 (0%) with a form of \"to be\".\n");
+    });
+
+    it("tells the user about a TSX file whose JSX text it cannot read", () => {
+        writeFileSync(join(root, "src", "bad.tsx"), "/** The file was deleted. */\nexport const A = () => <p>It was deleted.</p\n");
+        const { stdout, stderr } = run(["--voice", "src/bad.tsx"]);
+        expect(stderr).toContain("src/bad.tsx has a syntax error");
+        expect(stdout).toContain("1 sentence in 1 file");
+    });
+
+    it("exits with 2 when it cannot read a file, and shows the others", () => {
+        const units = Linter.prototype.units;
+        const spy = vi.spyOn(Linter.prototype, "units").mockImplementation(function (this : Linter, text : string, path : string) {
+            if (path === "src/a.ts") throw new Error("no access");
+            return units.call(this, text, path);
+        });
+        try {
+            const { code, stdout, stderr } = run(["--voice"]);
+            expect(code).toBe(2);
+            expect(stdout).toContain("4 sentences in 1 file");
+            expect(stderr).toMatch(/cannot examine .*a\.ts: no access/);
+        } finally {
+            spy.mockRestore();
+        }
     });
 });

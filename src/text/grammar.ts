@@ -294,6 +294,11 @@ export function findPassives(tokens : readonly Token[]) : Passive[] {
     return passives;
 }
 
+/** True when a passive tells about an action. In a condition ("if the file is deleted") it shows a state, but an obligation ("must be set") stays an action. */
+export function showsAction(passive : Passive) : boolean {
+    return passive.obligation || !passive.inCondition;
+}
+
 function hasConditionBefore(tokens : readonly Token[], index : number) : boolean {
     for (let i = index - 1; i >= 0; i--) {
         const token = tokens[i]!;

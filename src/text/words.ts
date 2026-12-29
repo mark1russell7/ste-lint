@@ -19,8 +19,8 @@ export const OBJECT_PRONOUNS : ReadonlySet<string> = set("me you us them him her
 
 /** Forms of "be", with the contractions that contain "is", "are" or "am". */
 export const BE_FORMS : ReadonlySet<string> = set(`
-    am is are was were be been being isn't aren't wasn't weren't it's that's there's here's what's who's
-    he's she's they're we're you're i'm
+    am is are was were be been being isn't aren't wasn't weren't ain't it's that's there's here's what's who's
+    where's he's she's they're we're you're i'm
 `);
 
 /** Words before a past participle that make a passive: forms of "be" and "get". */

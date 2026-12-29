@@ -14,8 +14,8 @@ export const SUBJECT_PRONOUNS = set("i you we they he she it this that which who
 export const OBJECT_PRONOUNS = set("me you us them him her it itself themselves this these those");
 /** Forms of "be", with the contractions that contain "is", "are" or "am". */
 export const BE_FORMS = set(`
-    am is are was were be been being isn't aren't wasn't weren't it's that's there's here's what's who's
-    he's she's they're we're you're i'm
+    am is are was were be been being isn't aren't wasn't weren't ain't it's that's there's here's what's who's
+    where's he's she's they're we're you're i'm
 `);
 /** Words before a past participle that make a passive: forms of "be" and "get". */
 export const PASSIVE_AUXILIARIES = new Set([...BE_FORMS, "get", "gets", "got", "gotten", "getting"]);

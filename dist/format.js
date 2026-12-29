@@ -19,6 +19,7 @@ export function summarize(findings, files) {
         byRule,
     };
 }
+/** The count and its word: "1 file", "2 files". */
 const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
 /** The findings as text: one group for each file, then a summary and the counts by rule. */
 export function formatText(findings, summary) {
@@ -57,5 +58,41 @@ export function formatText(findings, summary) {
 /** The findings and the summary as JSON. */
 export function formatJson(findings, summary) {
     return JSON.stringify({ tool: "ste-lint", summary, findings }, null, 2) + "\n";
+}
+function countVoice(voices) {
+    const sum = (count) => voices.reduce((total, voice) => total + count(voice), 0);
+    return {
+        files: voices.length,
+        sentences: sum((voice) => voice.sentences),
+        passive: sum((voice) => voice.passive.length),
+        toBe: sum((voice) => voice.toBe.length),
+    };
+}
+/** The lines of one file. A sentence on the two lists gets one line, with the words of its passive. */
+function voiceLines(voice) {
+    const key = (place) => `${place.line}:${place.column}`;
+    const toBe = new Set(voice.toBe.map(key));
+    const passive = new Set(voice.passive.map(key));
+    const rows = [
+        ...voice.passive.map((place) => ({ place, kind: toBe.has(key(place)) ? "passive, to be" : "passive" })),
+        ...voice.toBe.filter((place) => !passive.has(key(place))).map((place) => ({ place, kind: "to be" })),
+    ].sort((a, b) => a.place.line - b.place.line || a.place.column - b.place.column);
+    const width = Math.max(0, ...rows.map(({ place }) => key(place).length));
+    return rows.map(({ place, kind }) => `  ${key(place).padEnd(width)}  ${kind.padEnd(14)}  ${place.words.map((words) => `"${words}"`).join(", ")}  ${place.text}`);
+}
+/** The voice of the files as text: the places in each file, then the counts and the shares. */
+export function formatVoiceText(voices) {
+    const lines = voices.flatMap((voice) => {
+        const own = voiceLines(voice);
+        return own.length === 0 ? [] : [voice.file, ...own, ""];
+    });
+    const counts = countVoice(voices);
+    const share = (count) => `${count} (${counts.sentences === 0 ? 0 : Math.round((count / counts.sentences) * 100)}%)`;
+    lines.push(`${plural(counts.sentences, "sentence")} in ${plural(counts.files, "file")}: ${share(counts.passive)} in the passive voice, ${share(counts.toBe)} with a form of "to be".`);
+    return lines.join("\n") + "\n";
+}
+/** The voice of the files and the counts as JSON. */
+export function formatVoiceJson(voices) {
+    return JSON.stringify({ tool: "ste-lint", summary: countVoice(voices), voices }, null, 2) + "\n";
 }
 //# sourceMappingURL=format.js.map

@@ -88,4 +88,6 @@ export type Passive = {
 };
 /** This function finds the passive constructions in a sentence: a form of "be" or "get" and a past participle. */
 export declare function findPassives(tokens: readonly Token[]): Passive[];
+/** True when a passive tells about an action. In a condition ("if the file is deleted") it shows a state, but an obligation ("must be set") stays an action. */
+export declare function showsAction(passive: Passive): boolean;
 //# sourceMappingURL=grammar.d.ts.map

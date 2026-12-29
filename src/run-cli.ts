@@ -3,15 +3,16 @@
  * the tests can give it arguments, an environment and output functions.
  */
 
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { relative, resolve, sep } from "node:path";
 import { ConfigError, DICTIONARY_ENV, loadConfig, type ResolvedConfig } from "./config.js";
 import { DictionaryError, loadDictionary, type Dictionary } from "./dictionary.js";
 import { findFiles } from "@mark1russell7/files";
-import { formatJson, formatText, summarize } from "./format.js";
+import { formatJson, formatText, formatVoiceJson, formatVoiceText, summarize, type FileVoice } from "./format.js";
 import { buildLexicon } from "./lexicon.js";
 import { fileKind, Linter } from "./lint.js";
 import type { Finding } from "./types.js";
+import { findVoice } from "./voice.js";
 
 export type CliIo = {
     readonly cwd : string;
@@ -25,6 +26,8 @@ export type CliOptions = {
     readonly format : "text" | "json";
     readonly maxWarnings : number | null;
     readonly configPath : string | null;
+    /** True for the voice of the files, and not for the findings of the rules. */
+    readonly voice : boolean;
     readonly help : boolean;
 };
 
@@ -48,10 +51,14 @@ Options:
   --max-warnings <n>    Exit with code 1 when there are more than n warnings.
                         A finding of a new rule does not count until its day.
   --config <path>       Use this configuration file.
+  --voice               Show the voice of the files, and not the findings: the
+                        count and the place of each passive sentence and of each
+                        sentence with a form of "to be". It gives no error.
   -h, --help            Show this help.
 
 Exit codes:
-  0  No errors, and not more warnings than the maximum.
+  0  No errors, and not more warnings than the maximum. With --voice, always 0
+     when the tool can read each file.
   1  One or more errors, or more warnings than the maximum.
   2  An incorrect command line or configuration, or no files.
 
@@ -72,6 +79,7 @@ export function parseArgs(argv : readonly string[]) : CliOptions {
     let format : CliOptions["format"] = "text";
     let maxWarnings : number | null = null;
     let configPath : string | null = null;
+    let voice = false;
     let help = false;
     for (let i = 0; i < argv.length; i++) {
         const argument = argv[i]!;
@@ -86,6 +94,10 @@ export function parseArgs(argv : readonly string[]) : CliOptions {
             case "-h":
             case "--help":
                 help = true;
+                break;
+            case "--voice":
+                if (inline !== undefined) throw new UsageError("The option --voice takes no value.");
+                voice = true;
                 break;
             case "--format": {
                 const text = value();
@@ -108,7 +120,8 @@ export function parseArgs(argv : readonly string[]) : CliOptions {
                 patterns.push(argument);
         }
     }
-    return { patterns, format, maxWarnings, configPath, help };
+    if (voice && maxWarnings !== null) throw new UsageError("--voice gives no warnings, so it cannot operate with --max-warnings.");
+    return { patterns, format, maxWarnings, configPath, voice, help };
 }
 
 function displayPath(path : string, cwd : string) : string {
@@ -176,16 +189,28 @@ export function runCli(argv : readonly string[], io : CliIo) : number {
             io.stderr(`ste-lint: ${path} has a syntax error: ${message}. The tool examined its doc comments, but not its JSX text.\n`);
         },
     });
-    const findings : Finding[] = [];
     let failed = false;
-    for (const file of files) {
-        try {
-            findings.push(...linter.lintFile(file, displayPath(file, resolve(io.cwd))));
-        } catch (error) {
-            io.stderr(`ste-lint: cannot examine ${file}: ${(error as Error).message}\n`);
-            failed = true;
+    /** This function gives each file and its shown path to `examine`. A file that fails does not stop the others. */
+    const examineEach = (examine : (file : string, shown : string) => void) : void => {
+        for (const file of files) {
+            try {
+                examine(file, displayPath(file, resolve(io.cwd)));
+            } catch (error) {
+                io.stderr(`ste-lint: cannot examine ${file}: ${(error as Error).message}\n`);
+                failed = true;
+            }
         }
+    };
+
+    if (options.voice) {
+        const voices : FileVoice[] = [];
+        examineEach((file, shown) => voices.push({ file : shown, ...findVoice(readFileSync(file, "utf8"), { linter, path : shown }) }));
+        io.stdout(options.format === "json" ? formatVoiceJson(voices) : formatVoiceText(voices));
+        return failed ? 2 : 0;
     }
+
+    const findings : Finding[] = [];
+    examineEach((file, shown) => findings.push(...linter.lintFile(file, shown)));
 
     const summary = summarize(findings, files.length);
     io.stdout(options.format === "json" ? formatJson(findings, summary) : formatText(findings, summary));

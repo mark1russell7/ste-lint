@@ -43,6 +43,9 @@ type SteConfigFile: .#SteConfigFile
 type Summary: .#Summary
 type TextVoice: .#TextVoice
 USAGE: .#USAGE
+type VoiceOptions: .#VoiceOptions
+type VoicePlace: .#VoicePlace
+type VoiceReport: .#VoiceReport
 type WordListEntry: .#WordListEntry
 type WordListEntryConfig: .#WordListEntryConfig
 baseConfig: .#baseConfig
@@ -50,6 +53,7 @@ buildLexicon: .#buildLexicon
 extractCode: .#extractCode
 fileKind: .#fileKind
 findConfigFile: .#findConfigFile
+findVoice: .#findVoice
 formatJson: .#formatJson
 formatText: .#formatText
 getRule: .#getRule
@@ -101,11 +105,15 @@ type Severity: .#Severity
 type SteConfigFile: .#SteConfigFile
 type Summary: .#Summary
 type TextVoice: .#TextVoice
+type VoiceOptions: .#VoiceOptions
+type VoicePlace: .#VoicePlace
+type VoiceReport: .#VoiceReport
 type WordListEntry: .#WordListEntry
 type WordListEntryConfig: .#WordListEntryConfig
 baseConfig: .#baseConfig
 buildLexicon: .#buildLexicon
 fileKind: .#fileKind
+findVoice: .#findVoice
 formatJson: .#formatJson
 formatText: .#formatText
 getRule: .#getRule
@@ -153,6 +161,7 @@ export type CliOptions = {
     readonly format: "text" | "json";
     readonly maxWarnings: number | null;
     readonly configPath: string | null;
+    readonly voice: boolean;
     readonly help: boolean;
 };
 
@@ -365,6 +374,29 @@ export type TextVoice = {
 ### .#USAGE
 export declare const USAGE: string;
 
+### .#VoiceOptions
+export type VoiceOptions = {
+    readonly linter?: ProseLinter | undefined;
+    readonly path?: string | undefined;
+};
+
+### .#VoicePlace
+export type VoicePlace = {
+    readonly text: string;
+    readonly line: number;
+    readonly column: number;
+    readonly endLine: number;
+    readonly endColumn: number;
+    readonly words: readonly string[];
+};
+
+### .#VoiceReport
+export type VoiceReport = {
+    readonly sentences: number;
+    readonly passive: readonly VoicePlace[];
+    readonly toBe: readonly VoicePlace[];
+};
+
 ### .#WordListEntry
 export type WordListEntry = {
     readonly id: string;
@@ -401,6 +433,9 @@ export declare function fileKind(path: string): FileKind | null;
 
 ### .#findConfigFile
 export declare function findConfigFile(cwd: string): string | null;
+
+### .#findVoice
+export declare function findVoice(text: string, options?: VoiceOptions): VoiceReport;
 
 ### .#formatJson
 export declare function formatJson(findings: readonly Finding[], summary: Summary): string;

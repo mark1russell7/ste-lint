@@ -4,58 +4,84 @@
  * instructions. This module examines each sentence, so a tool can give a
  * writer the share of the active sentences.
  *
- * - The passive is the one that `findPassives` finds, so a heuristic of the rule is also a heuristic here. It does not
- *   find "was not yet merged". It leaves out a condition ("if the file is deleted"), because that shows a state. Such a
- *   sentence has a form of "to be", so the second list has it.
+ * - The rule and this module share one split of sentences (`ProseLinter.units`), one search (`findPassives`) and one
+ *   list of the forms of "to be" (`BE_FORMS`). Thus a heuristic of the rule is also a heuristic here.
+ * - The search does not find "was not yet merged". It leaves out a condition ("if the file is deleted"), because that
+ *   shows a state. Such a sentence has a form of "to be", so the second list has it.
  * - Code, quoted text and a block quote do not count: they are not the words of the writer.
  * - A short text with no end mark ("Next step", a table cell) is a label and not a sentence.
+ * - The file `test/voice-marks.json` has sentences with their voice, which a person can check. The tests hold the share
+ *   that this module gets right.
  */
 import { baseConfig } from "./config-core.js";
 import { ProseLinter } from "./engine.js";
-import { findPassives } from "./text/grammar.js";
+import { surface } from "./rules/rule.js";
+import { isChangesetPath } from "./source/changeset.js";
+import { LineIndex } from "./source/lines.js";
+import { findPassives, showsAction } from "./text/grammar.js";
 import { isWord } from "./text/tokens.js";
 import { BE_FORMS } from "./text/words.js";
-/** The forms of "to be". The grammar rules do not use the last two. */
-const TO_BE = new Set([...BE_FORMS, "ain't", "where's"]);
+/** The path of a text with no path. */
+const PLAIN = "text.md";
 /** The most words of a label. */
 const LABEL_WORDS = 3;
 /** The end of a sentence, with the quote marks and the brackets after it. */
 const END_MARK = /[.!?…]["'”’)\]]*$/;
 let defaultLinter;
-/** True when the sentence has a passive. An obligation ("must be set") counts also in a condition, as in the rule. */
-function isPassive(tokens) {
-    return findPassives(tokens).some((passive) => passive.obligation || !passive.inCondition);
+/** True when the line of the unit starts with ">", the mark of a block quote. In JSX, that character ends a tag. */
+function isQuote(text, unit) {
+    if (unit.origin.source === "jsx")
+        return false;
+    const before = text.slice(text.lastIndexOf("\n", unit.start - 1) + 1, unit.start);
+    return (unit.origin.source === "tsdoc" ? before.replace(/^\s*(?:\/\*\*|\*)/, "") : before).trimStart().startsWith(">");
 }
-/** True when the line of `start` starts with ">", the mark of a block quote. */
-function isQuote(text, start) {
-    return text.slice(text.lastIndexOf("\n", start - 1) + 1, start).trimStart().startsWith(">");
+/** The words of a sentence on one line. A line of a doc comment starts with "*", which is not a word of the writer. */
+function oneLine(source, unit) {
+    const words = unit.origin.source === "tsdoc" ? source.replace(/\n[ \t]*\*/g, " ") : source;
+    return words.replace(/\s+/g, " ").trim();
 }
 /**
- * This function gives the voice of a Markdown text. It reads no file and changes nothing.
+ * This function finds the passive sentences of a text and the sentences with a form of "to be". Each one has its place and
+ * its words. The function reads no file and changes nothing.
+ *
+ * @param text - The text. For a page of HTML, give its words, with an empty line after each block.
+ */
+export function findVoice(text, options = {}) {
+    const linter = options.linter ?? (defaultLinter ??= new ProseLinter(baseConfig()));
+    const path = options.path ?? PLAIN;
+    const lines = new LineIndex(text);
+    const passive = [];
+    const toBe = [];
+    let sentences = 0;
+    // The engine reads a changeset with the added hash of a changelog. These are not words of the writer.
+    for (const unit of linter.units(text, isChangesetPath(path) ? PLAIN : path)) {
+        if (isQuote(text, unit))
+            continue;
+        for (const sentence of unit.sentences) {
+            const words = oneLine(text.slice(sentence.start, sentence.end), unit);
+            const passives = findPassives(sentence.tokens).filter(showsAction).map((one) => surface(sentence.tokens, one.start, one.participle + 1));
+            const forms = sentence.tokens.filter((token) => isWord(token) && BE_FORMS.has(token.lower)).map((token) => token.text);
+            const start = lines.position(sentence.start);
+            const end = lines.position(sentence.end);
+            const place = { text: words, line: start.line, column: start.column, endLine: end.line, endColumn: end.column };
+            if (passives.length > 0)
+                passive.push({ ...place, words: passives });
+            if (forms.length > 0)
+                toBe.push({ ...place, words: forms });
+            if (passives.length > 0 || forms.length > 0 || sentence.words > LABEL_WORDS || END_MARK.test(words))
+                sentences++;
+        }
+    }
+    return { sentences, passive, toBe };
+}
+/**
+ * This function gives the voice of a Markdown text with no places. `findVoice` gives the same sentences with their places.
  *
  * @param text - The Markdown text. For a page of HTML, give its words, with an empty line after each block.
  * @param linter - The linter that divides the text into sentences. The default has no project words.
  */
 export function textVoice(text, linter) {
-    const reader = linter ?? (defaultLinter ??= new ProseLinter(baseConfig()));
-    const passive = [];
-    const toBe = [];
-    let sentences = 0;
-    for (const unit of reader.units(text, "text.md")) {
-        if (isQuote(text, unit.start))
-            continue;
-        for (const sentence of unit.sentences) {
-            const words = text.slice(sentence.start, sentence.end).replace(/\s+/g, " ").trim();
-            const inPassive = isPassive(sentence.tokens);
-            const hasToBe = sentence.tokens.some((token) => isWord(token) && TO_BE.has(token.lower));
-            if (inPassive)
-                passive.push(words);
-            if (hasToBe)
-                toBe.push(words);
-            if (inPassive || hasToBe || sentence.words > LABEL_WORDS || END_MARK.test(words))
-                sentences++;
-        }
-    }
-    return { sentences, passive, toBe };
+    const { sentences, passive, toBe } = findVoice(text, { linter });
+    return { sentences, passive: passive.map((one) => one.text), toBe: toBe.map((one) => one.text) };
 }
 //# sourceMappingURL=voice.js.map
