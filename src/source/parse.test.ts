@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { parseCode } from "./parse.js";
 
@@ -81,7 +81,7 @@ describe("parseCode", () => {
         ]);
     });
 
-    it("finds each comment and no other text, also after a syntax error", () => {
+    it("finds each comment and no other text, also after a syntax error", async () => {
         const comment = fc.constantFrom("/** Doc. */", "/* block */", "/**/", "// line", "/** a\n * b */", "/* // */");
         const code = fc.constantFrom(
             "const a = \"/** no */\";", "const b = '// no';", "const c = `/* ${1} // */`;", "const d = /\\/\\*[/*]/;",
@@ -89,7 +89,7 @@ describe("parseCode", () => {
         );
         const jsx = fc.constantFrom("const j = <p>/* no */ {k /* yes */} // no</p>;", "const l = <a href=\"//no\">{/* yes */}</a>;");
         const piece = fc.oneof(comment.map((text) => ({ text, isComment : true })), fc.oneof(code, jsx).map((text) => ({ text, isComment : false })));
-        fc.assert(fc.property(fc.array(piece, { maxLength : 12 }), fc.boolean(), (pieces, broken) => {
+        await fc.assert(fc.property(fc.array(piece, { maxLength : 12 }), fc.boolean(), (pieces, broken) => {
             const expected = pieces.flatMap(({ text, isComment }) => isComment ? [text] : text.includes("yes") ? ["/* yes */"] : []);
             const source = pieces.map(({ text }) => text).join("\n") + (broken ? "\nconst = ;" : "");
             const parsed = parseCode(source, "a.tsx");

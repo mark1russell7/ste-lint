@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { resolveConfig } from "../config.js";
 import { Linter } from "../lint.js";
@@ -62,13 +62,13 @@ describe("a changeset", () => {
         for (const empty of ["", "---", "---\n---", FRONT, FRONT + "\n \n"]) expect(linter.lintText(empty, PATH)).toEqual([]);
     });
 
-    it("gives the findings of its changelog line, at the same characters", () => {
+    it("gives the findings of its changelog line, at the same characters", async () => {
         const piece = fc.constantFrom(
             sentence(25), sentence(26), sentence(24), "You should utilize the tool; it is simple.", "Start the tool.", "", "",
             "- The first item may fail.", "- A second item.", "  More text of the item, e.g. a word.", "## Part", "1. Remove the file prior to the start.",
             "```ts", "    indented should", "<!-- ste-disable-next modal-verb -->", "<!-- ste-disable -->", "<!-- ste-enable -->", "> A quote should stay.", "| a | b |", "| --- | --- |", "`code` in the text should stay.  ",
         );
-        fc.assert(fc.property(fc.array(piece, { minLength : 1, maxLength : 10 }), fc.boolean(), (pieces, crlf) => {
+        await fc.assert(fc.property(fc.array(piece, { minLength : 1, maxLength : 10 }), fc.boolean(), (pieces, crlf) => {
             const body = pieces.join("\n").trim();
             fc.pre(body !== "");
             const line = changelogLine(body);
