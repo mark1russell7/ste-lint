@@ -65,7 +65,7 @@ function parseWith(text, plugins) {
 /** This function parses the source text of a file. It does not throw on a syntax error. */
 export function parseCode(text, fileName) {
     const { typescript, jsx } = syntaxOf(fileName);
-    const plugins = ["decoratorAutoAccessors", "explicitResourceManagement"];
+    const plugins = ["decoratorAutoAccessors"];
     if (typescript)
         plugins.push("typescript");
     if (jsx)
