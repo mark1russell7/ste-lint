@@ -181,7 +181,7 @@ export class Explorer {
   private tryButton(item: CatalogItem): HTMLButtonElement | null {
     const ex = item.example;
     if (ex === null) return null;
-    const button = h("button", { type: "button", class: "try", "aria-label": `Try the bad example of ${item.title} in the playground` }, "Try in the playground");
+    const button = h("button", { type: "button", class: "try", "aria-label": `Try in the playground: the bad example of ${item.title}` }, "Try in the playground");
     button.addEventListener("click", () =>
       this.onTry(exampleRequest(ex)),
     );

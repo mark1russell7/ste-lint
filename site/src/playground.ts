@@ -354,17 +354,24 @@ export class Playground {
   }
 
   private findingItem(f: ViewFinding): HTMLLIElement {
+    const excerpt = f.excerpt.length > 90 ? `${f.excerpt.slice(0, 90)}…` : f.excerpt;
+    // The name has the visible texts in their sequence, so a voice command can use them (WCAG 2.5.3)
+    const words = [f.ruleId, f.severity, `line ${f.line}, column ${f.column}`, excerpt.trim(), typographic(f.message)].filter((text) => text !== "").join(" ");
     const jump = h(
       "button",
-      { type: "button", class: "jump", "aria-label": `${f.severity} ${f.ruleId}, line ${f.line}: ${f.message} Select to show it in the text.` },
+      { type: "button", class: "jump", "aria-label": `${words} Select to show it in the text.` },
       h(
         "span",
         { class: "meta" },
         h("span", { class: "rule-id" }, f.ruleId),
+        " ",
         h("span", { class: `sev ${f.severity}` }, f.severity),
+        " ",
         h("span", {}, `line ${f.line}, column ${f.column}`),
       ),
-      f.excerpt.trim() !== "" && h("span", { class: "excerpt" }, f.excerpt.length > 90 ? `${f.excerpt.slice(0, 90)}…` : f.excerpt),
+      " ",
+      f.excerpt.trim() !== "" && h("span", { class: "excerpt" }, excerpt),
+      " ",
       h("span", { class: "msg" }, typographic(f.message)),
     );
     jump.addEventListener("click", () => this.select(f));
