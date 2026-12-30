@@ -62,7 +62,7 @@
     "@babel/types": "^8.0.0",
     "@changesets/cli": "^3.1.0",
     "@mark1russell7/api-report": "^0.7.3",
-    "@mark1russell7/conventions": "^0.70.0",
+    "@mark1russell7/conventions": "^0.74.20",
     "@mark1russell7/cue": "^8.0.0",
     "@mark1russell7/rigor-testkit": "^0.3.14",
     "@types/node": "^26.6.4",
@@ -87,5 +87,8 @@
         "reason": "dist/ is the build output of src/, which is TypeScript. site/check-probe.js uses the global helpers of the site check of site-pages, and this repository has no type declarations for them yet."
       }
     }
+  },
+  "sitePages": {
+    "labels": "fail"
   }
 }
