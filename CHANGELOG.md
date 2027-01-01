@@ -1,5 +1,11 @@
 # @mark1russell7/ste-lint
 
+## 0.14.0
+
+### Minor Changes
+
+- 2922926: The release train: the ranges of `@mark1russell7/files` change to a version outside the old range. This release has breaking changes.
+
 ## 0.13.4
 
 ### Patch Changes
