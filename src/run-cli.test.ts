@@ -147,12 +147,16 @@ describe("runCli", () => {
         expect(stdout).not.toContain("old.md");
     });
 
-    it("exits with 2 when it cannot read a directory", () => {
-        writeFileSync(join(root, "README.md"), "Text.\n");
-        // The walk reads README.md as a directory, and readdirSync fails with ENOTDIR
-        const result = run(["README.md/**/*.md"]);
+    it("exits with 2 when the walk throws", () => {
+        // The groups give 8,192 patterns, and the walk throws a RangeError above 4,096
+        const result = run([`${"{a/,b/}".repeat(13)}*.md`]);
         expect(result.code).toBe(2);
-        expect(result.stderr).toMatch(/^ste-lint: cannot read the files: .*ENOTDIR/);
+        expect(result.stderr).toMatch(/^ste-lint: cannot read the files: ./);
+    });
+
+    it("exits with 2 when a pattern names a file as a directory", () => {
+        writeFileSync(join(root, "README.md"), "Text.\n");
+        expect(run(["README.md/**/*.md"])).toMatchObject({ code : 2, stderr : "ste-lint: no files match the patterns.\n" });
     });
 
     it("exits with 2 when the patterns match no files, and with 0 when the default patterns match no files", () => {
