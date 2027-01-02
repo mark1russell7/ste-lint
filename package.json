@@ -55,7 +55,7 @@
   },
   "dependencies": {
     "@babel/parser": "^8.0.0",
-    "@mark1russell7/files": "^0.1.0",
+    "@mark1russell7/files": "^0.3.0",
     "js-tokens": "^10.0.1"
   },
   "devDependencies": {
